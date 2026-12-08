@@ -28,6 +28,17 @@ Aplicación web responsive para leer códigos de barras con la cámara del dispo
   10. Punto de regreso: tag **v1.6.0-estable** (commit 2049761) pusheado ANTES de tocar nada.
   11. Compilado (MSI 1.1.0), instalado y probado; README.md reescrito (sin iPhone, sin Vercel); AGENTS.md/package.json/MEMORY.md sin referencias iPhone.
   Referencia de rollback si falla algo grande: `git checkout v1.6.0-estable -- .` o restaurar desde ese tag.
+- 2026-12-08 (verificación funcional post-build, MSI 1.1.0 instalado): todas las pruebas PASARON:
+  * X/Cerrar (WM_CLOSE) → ventana oculta, proceso vivo ✓
+  * Menú Archivo: UIA confirma MenuItem "Archivo" con 2 items (ids 1000/1001) ✓
+  * Archivo→Minimizar (Alt+Down+Enter) → visible=False, app corriendo, node local-bridge vivo ✓
+  * Archivo→Salir (Alt+Down+Down+Enter) → app salió + node muerto ✓
+  * Clic derecho bandeja (WM_USER_TRAYICON=6002, lparam=WM_RBUTTONUP=0x0205) → popup "Mostrar"/"Salir" ✓
+  * Tray→Mostrar → ventana restaurada (visible=True) ✓
+  * Tray→Salir → app salió + node muerto ✓
+  * Maximizar deshabilitado (UIA enabled=False), ventana centrada (delta 0,5 px) ✓
+  * HTTPS 200 tras iniciar puente ✓; limpieza final: sin bridge-app/node/puertos propios 8443 ✓
+  * Notas de prueba: tao/tray-icon reciben el clic del tray como WM_USER_TRAYICON(6002) con lparam=0x0205; el popup de menú nativo es clase #32768; UIA Expand+SendKeys es inestable, la navegación por teclado con keybd_event (Alt/Down/Enter) es la vía fiable.
 - 2026-12-08: reconstruccion completa sin Rust. Node.js puro. Arquitectura frontend(Vercel) + puente local(Node.js).
 - 2026-12-08: vercel.json, api/tcp.js, server/local-bridge.js creados.
 - Pendiente: inicializar git, crear repo github.com/jzgapps/multiLector, hacer push, crear release v1.2.0 con GUIA-USUARIO.pdf.
