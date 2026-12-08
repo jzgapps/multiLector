@@ -6,3 +6,4 @@ bridge-app/src-tauri/target/
 
 .vercel
 server/.cert
+.firecrawl/
