@@ -16,7 +16,7 @@ const store = {
   },
 };
 
-const APP_VERSION = "1.3.3";
+const APP_VERSION = "1.3.5";
 
 /* ---------------- toasts ---------------- */
 let toastTimer;
@@ -150,6 +150,7 @@ const videoEl = $("video");
 let stream = null;
 let detector = null;
 let scanTimer = null;
+let canvasScanInterval = null;
 let zxingReader = null;
 let lastCode = "";
 let lastCodeAt = 0;
@@ -224,12 +225,20 @@ async function startZxing() {
   $("reader-hint").textContent = "Cargando lector…";
   try {
     if (!window.ZXing) {
-      await loadScript("https://unpkg.com/@zxing/library@0.21.3/dist/umd/index.min.js");
+      const cdnUrls = [
+        "https://unpkg.com/@zxing/library@0.21.3/dist/umd/index.min.js",
+        "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/dist/umd/index.min.js",
+      ];
+      let loaded = false;
+      for (const cdn of cdnUrls) {
+        try {
+          await loadScript(cdn);
+          if (window.ZXing) { loaded = true; break; }
+        } catch { /* probar siguiente CDN */ }
+      }
+      if (!loaded) throw new Error("ZXing no se cargo desde ningun CDN");
     }
-    if (!window.ZXing) throw new Error("ZXing no se cargo");
-
-    // En iOS (Safari) decodeFromStream falla; usar decodeFromVideoElement
-    const useVideoElement = !("BarcodeDetector" in window) && /iPad|iPhone|iPod/.test(navigator.userAgent);
+    if (!window.ZXing) throw new Error("ZXing no disponible");
 
     zxingReader = new ZXing.BrowserMultiFormatReader();
     const hints = new Map();
@@ -242,37 +251,33 @@ async function startZxing() {
       ZXing.BarcodeFormat.DATA_MATRIX, ZXing.BarcodeFormat.PDF_417,
     ]);
 
-    if (useVideoElement) {
-      zxingReader.decodeFromVideoElement(
-        videoEl,
-        (result, error) => {
-          if (result) {
-            onDetected(result.getText());
-          } else if (error && !error.message.includes("No video device found")) {
-            console.error("ZXing error:", error);
-          }
-        },
-        { hints, timeBetweenScans: 500 }
-      );
-    } else {
-      zxingReader.decodeFromStream(
-        stream,
-        videoEl,
-        (result, error) => {
-          if (result) {
-            onDetected(result.getText());
-          } else if (error && !error.message.includes("No video device found")) {
-            console.error("ZXing error:", error);
-          }
-        },
-        { hints, timeBetweenScans: 500 }
-      );
-    }
+    // En iOS (Safari) decodeFromStream y decodeFromVideoElement fallan.
+    // Solucion: tomar capturas del video en un canvas y usar decodeFromImage.
+    const canvas = document.createElement("canvas");
+    canvas.width = videoEl.videoWidth || 640;
+    canvas.height = videoEl.videoHeight || 480;
+    const ctx = canvas.getContext("2d");
+
+    let scanning = true;
+    canvasScanInterval = setInterval(async () => {
+      if (!scanning || !videoEl || videoEl.readyState < 2) return;
+      try {
+        ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+        const result = await zxingReader.decodeFromImage(canvas, { hints });
+        if (result) {
+          scanning = false;
+          clearInterval(scanInterval);
+          onDetected(result.getText());
+        }
+      } catch {
+        // ignorar errores de frame individual, se reintenta
+      }
+    }, 500);
+
     $("reader-hint").textContent = "Apunta al codigo de barras";
   } catch (e) {
     console.error("ZXing fallo:", e);
-    $("reader-hint").textContent =
-      "No se pudo decodificar. Prueba con Chrome/Edge o actualiza Safari/iOS.";
+    $("reader-hint").textContent = "Lector no disponible: " + (e?.message || "error desconocido");
     toast("Lector no disponible en este navegador", "err");
   }
 }
@@ -312,7 +317,9 @@ async function onDetected(code) {
 
 function stopReader() {
   clearInterval(scanTimer);
+  clearInterval(canvasScanInterval);
   scanTimer = null;
+  canvasScanInterval = null;
   if (zxingReader) {
     try { zxingReader.reset(); } catch { /* ya detenido */ }
     zxingReader = null;
