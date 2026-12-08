@@ -16,7 +16,7 @@ const store = {
   },
 };
 
-const APP_VERSION = "1.3.7";
+const APP_VERSION = "1.4.0";
 
 /* ---------------- toasts ---------------- */
 let toastTimer;
@@ -150,8 +150,6 @@ const videoEl = $("video");
 let stream = null;
 let detector = null;
 let scanTimer = null;
-let canvasScanInterval = null;
-let zxingCanvas = null;
 let zxingReader = null;
 let lastCode = "";
 let lastCodeAt = 0;
@@ -251,39 +249,7 @@ async function startZxing() {
       ZXing.BarcodeFormat.DATA_MATRIX, ZXing.BarcodeFormat.PDF_417,
     ]);
 
-    // En iOS (Safari) decodeFromStream y decodeFromVideoElement fallan.
-    // Solucion: tomar capturas del video en un canvas y usar decodeFromImage.
-    // El canvas debe estar en el DOM para que drawImage funcione en iOS.
-    const canvas = document.createElement("canvas");
-    zxingCanvas = canvas;
-    canvas.style.position = "absolute";
-    canvas.style.opacity = "0";
-    canvas.style.pointerEvents = "none";
-    canvas.width = videoEl.videoWidth || 640;
-    canvas.height = videoEl.videoHeight || 480;
-    document.body.appendChild(canvas);
-    const ctx = canvas.getContext("2d");
-
-    console.log("ZXing iniciado, canvas creado:", canvas.width, "x", canvas.height);
-
-    let scanning = true;
-    canvasScanInterval = setInterval(async () => {
-      if (!scanning || !videoEl || videoEl.readyState < 2) return;
-      try {
-        ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
-        const result = await zxingReader.decodeFromImage(canvas, { hints });
-        if (result) {
-          scanning = false;
-          clearInterval(canvasScanInterval);
-          console.log("Codigo detectado:", result.getText());
-          onDetected(result.getText());
-        }
-      } catch (err) {
-        console.log("ZXing frame error:", err.message);
-      }
-    }, 500);
-
-    $("reader-hint").textContent = "Apunta al codigo de barras";
+    $("reader-hint").textContent = "Apunta al codigo y pulsa Capturar";
   } catch (e) {
     console.error("ZXing fallo:", e);
     $("reader-hint").textContent = "Lector no disponible: " + (e?.message || "error desconocido");
@@ -326,13 +292,7 @@ async function onDetected(code) {
 
 function stopReader() {
   clearInterval(scanTimer);
-  clearInterval(canvasScanInterval);
   scanTimer = null;
-  canvasScanInterval = null;
-  if (zxingCanvas && zxingCanvas.parentNode) {
-    zxingCanvas.parentNode.removeChild(zxingCanvas);
-    zxingCanvas = null;
-  }
   if (zxingReader) {
     try { zxingReader.reset(); } catch { /* ya detenido */ }
     zxingReader = null;
@@ -360,6 +320,38 @@ $("reader-flash").addEventListener("click", async () => {
   } catch {
     flashOn = false;
     toast("Este dispositivo no permite controlar el flash", "err");
+  }
+});
+
+$("reader-capture").addEventListener("click", async () => {
+  if (!stream || videoEl.readyState < 2) {
+    toast("Camara no lista", "err");
+    return;
+  }
+  $("reader-hint").textContent = "Capturando…";
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = videoEl.videoWidth || 640;
+    canvas.height = videoEl.videoHeight || 480;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+
+    const result = await zxingReader.decodeFromImage(canvas, { hints });
+    if (result) {
+      const code = result.getText();
+      await sendTcp(code + "\n");
+      $("reader-hint").textContent = "Codigo detectado";
+      logLine(code, true);
+      setConn("ok", `Destino ${store.cfg.ip}:${store.cfg.port}`);
+      toast(`Enviado: ${code}`, "ok");
+    } else {
+      $("reader-hint").textContent = "No se detecto codigo";
+      toast("No se detecto codigo de barras", "err");
+    }
+  } catch (e) {
+    console.error("Captura fallo:", e);
+    $("reader-hint").textContent = "Error al capturar";
+    toast("Error al capturar imagen", "err");
   }
 });
 
