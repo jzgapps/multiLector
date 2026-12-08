@@ -15,6 +15,14 @@ Aplicación web responsive para leer códigos de barras con la cámara del dispo
 - `AGENTS.md` — reglas del proyecto. `MEMORY.md` — este archivo.
 
 ## Historial de cambios
+- 2026-12-08 (v1.8.0 / bridge v1.2.0): espera entre lecturas (anti-duplicados):
+  * server/local-bridge.js: arg `--cooldown <ms>` (0..60000, por defecto 800). Clave de dedup = `ip:puerto:datos`; si el mismo dato llega antes de la espera, responde `{dedup:true}` y NO reenvía por TCP. `lastSent` en módulo.
+  * bridge-app UI: campo "Espera entre lecturas (ms)" (id `cooldown-input`, 0..60000, guardado en localStorage `bridge.cooldown`, por defecto 800) que pasa `start_bridge({cooldown})` → main.rs lo añade al cmdline de node (`--cooldown N`).
+  * main.rs: `fn start_bridge(cooldown: Option<u64>)` con `.unwrap_or(800).min(60000)`.
+  * Versiones: app web 1.8.0 (APP_VERSION + badge), bridge 1.2.0 (tauri.conf.json + Cargo.toml + footer index.html).
+  * Pruebas: test end-to-end contra servidor (r1 sent / r2 dedup / r3 distinto pasa, receptor TCP recibe 1 vez) = TEST PASS; test contra el puente REAL instalado 1.2.0 (cmdline confirma `--cooldown 800`, dedup activo) = TEST PASS; cierre limpio vía Archivo→Salir (app+node muertos).
+  * Docs: README.md (campo de espera + `--cooldown`), GUIA-USUARIO.md nuevo (fuente editable) + generate-pdf.js (pdfkit) regenera GUIA-USUARIO.pdf a v1.8.0 — el manual anterior era v1.3.0 y mencionaba iPhone.
+  * Release **v1.8.0** en GitHub con `multiLector Bridge_1.2.0_x64_en-US.msi` + `GUIA-USUARIO.pdf`. Rollback: tag `v1.7.0`.
 - 2026-12-08 (v1.7.0 / bridge v1.1.0): ronda de 11 puntos del usuario:
   1. Acentos corregidos en toda la UI (static/index.html, static/app.js, static/style.css, bridge-app/src/*, server/local-bridge.js) y mojibake limpiado en MEMORY.md/AGENTS.md.
   2. Botón X/Cerrar de la barra de título → minimize a bandeja (CloseRequested + prevent_close + hide).
