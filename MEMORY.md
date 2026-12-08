@@ -58,3 +58,5 @@ REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiForm
 
 - 2026-12-08 (v1.5.0): Fin de linea configurable (LF por defecto, CRLF, CR) en el modal de configuracion. Verificado con receptor TCP crudo: el puente envia 0a / 0d0a / 0d correctamente (y agrega 0a si el dato no trae terminador). Si la app receptora no ve el salto, probar CRLF. OJO: Node no recarga codigo; reiniciar el puente tras cada cambio en server/local-bridge.js. Seccion del lector sin cambios vs v1.4.1-funcional.
 
+
+- 2026-12-08 (v1.5.1): boton Capturar con icono de camara + fin de linea configurable (LF/CRLF/CR). tcpReceiverServer v0.1.4 (MSI instalado) ahora simula Enter ({ENTER}) tras pegar cuando el mensaje termina en \n.

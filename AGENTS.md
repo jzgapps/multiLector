@@ -18,3 +18,6 @@ Lector de codigos de barras por camara con envio por TCP. Frontend en Vercel + s
 ## Regla del lector (IMPORTANTE)
 La version v1.4.1 (tag v1.4.1-funcional) es la referencia funcional del lector por camara en iOS y Android. Si un cambio daña el lector, volver a esa logica: git checkout v1.4.1-funcional -- static/app.js static/index.html static/style.css static/vendor
 
+
+## tcpReceiverServer v0.1.4 (receptor)
+App instalada en C:\Program Files\tcpReceiverServer. Ahora simula Enter tras pegar cuando el mensaje termina en \n. Reinstalar con MSI 0.1.4 para aplicar.
