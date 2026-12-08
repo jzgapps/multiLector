@@ -144,14 +144,31 @@ fn webview2_ok() -> bool {
             }
         }
     }
-    if let Ok(pf86) = std::env::var("ProgramFiles(x86)") {
-        if std::path::Path::new(&pf86)
-            .join("Microsoft\\EdgeWebView\\Application")
-            .exists()
-        {
+
+    // Buscar el binario directamente en rutas tipicas de instalacion
+    let typical_paths = [
+        r"C:\Program Files\Microsoft\EdgeWebView\Application\msedgewebview2.exe",
+        r"C:\Program Files (x86)\Microsoft\EdgeWebView\Application\msedgewebview2.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedgewebview2.exe",
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedgewebview2.exe",
+    ];
+    for path in typical_paths {
+        if std::path::Path::new(path).exists() {
             return true;
         }
     }
+
+    // Si Edge esta instalado, usualmente trae WebView2 (especialmente Win 11)
+    let edge_paths = [
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    ];
+    for path in edge_paths {
+        if std::path::Path::new(path).exists() {
+            return true;
+        }
+    }
+
     false
 }
 

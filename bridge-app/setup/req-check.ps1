@@ -42,15 +42,34 @@ function Test-WebView2 {
         if (Test-Path (Join-Path $env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER "msedgewebview2.exe")) { return $true }
     }
     $keys = @(
-        "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\$WebView2Id",
-        "HKLM:\SOFTWARE\Microsoft\EdgeUpdate\Clients\$WebView2Id",
-        "HKCU:\SOFTWARE\Microsoft\EdgeUpdate\Clients\$WebView2Id"
+        "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+        "HKLM:\SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+        "HKCU:\SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
     )
     foreach ($k in $keys) {
         $pv = (Get-ItemProperty $k -ErrorAction SilentlyContinue).pv
         if ($pv -and $pv -ne "0.0.0.0") { return $true }
     }
-    if (Test-Path "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application") { return $true }
+
+    # Buscar el binario directamente en rutas tipicas de instalacion
+    $rutas = @()
+    foreach ($pf in @($env:ProgramFiles, ${env:ProgramFiles(x86)})) {
+        if ($pf) {
+            $rutas += (Join-Path $pf "Microsoft\EdgeWebView\Application\msedgewebview2.exe")
+            $rutas += (Join-Path $pf "Microsoft\Edge\Application\msedgewebview2.exe")
+        }
+    }
+    foreach ($r in $rutas) {
+        if (Test-Path $r) { return $true }
+    }
+
+    # Si Edge esta instalado, usualmente trae WebView2 (especialmente Win 11)
+    foreach ($pf in @($env:ProgramFiles, ${env:ProgramFiles(x86)})) {
+        if ($pf -and (Test-Path (Join-Path $pf "Microsoft\Edge\Application\msedge.exe"))) {
+            return $true
+        }
+    }
+
     return $false
 }
 
@@ -117,8 +136,18 @@ function Show-Status {
         }
     }
 
+    # Detalle de WebView2: donde se encontro
+    $wv2Extra = ""
+    if ($st.WebView2) {
+        if ($env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER) {
+            $wv2Extra = "$env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"
+        } else {
+            $wv2Extra = "(registro o Edge)"
+        }
+    }
+
     Row $st.Node     "Node.js 18 o superior"     $nodeExtra
-    Row $st.WebView2 "Microsoft Edge WebView2 Runtime"
+    Row $st.WebView2 "Microsoft Edge WebView2 Runtime"   $wv2Extra
     Row $st.Install  "Instalacion completa (server/ static/ node_modules/)"
     Write-Host ""
     if ($st.Winget) { Write-Host "  [  OK  ] winget (para instalar desde aqui)" -ForegroundColor Green }
