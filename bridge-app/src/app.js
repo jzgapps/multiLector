@@ -13,6 +13,14 @@ let qrCode = null;
 
 let bridgeInfo = null;
 
+const cooldownInput = $("cooldown-input");
+cooldownInput.value = localStorage.getItem("bridge.cooldown") || "800";
+cooldownInput.addEventListener("change", () => {
+  const v = Math.min(60000, Math.max(0, Number(cooldownInput.value) || 0));
+  cooldownInput.value = String(v);
+  localStorage.setItem("bridge.cooldown", String(v));
+});
+
 async function fetchConfig() {
   try {
     const res = await fetch("http://127.0.0.1:1/api/config", { cache: "no-store" });
@@ -32,7 +40,7 @@ async function startBridge() {
   btnStart.disabled = true;
   statusText.textContent = "Iniciando puente…";
   try {
-    const info = await invoke("start_bridge");
+    const info = await invoke("start_bridge", { cooldown: Number(cooldownInput.value) || 0 });
     bridgeInfo = info;
     statusTitle.textContent = "Servidor puente";
     statusText.textContent = "El servidor est\u00e1 ejecut\u00e1ndose en red local.";

@@ -113,10 +113,11 @@ fn find_multilector_dir() -> Option<std::path::PathBuf> {
 }
 
 #[tauri::command]
-fn start_bridge() -> Result<BridgeInfo, String> {
+fn start_bridge(cooldown: Option<u64>) -> Result<BridgeInfo, String> {
     kill_child();
     let ip = get_primary_ip();
     let port = find_free_port();
+    let cooldown = cooldown.unwrap_or(800).min(60000);
 
     let multilector_dir = match find_multilector_dir() {
         Some(d) => d,
@@ -135,6 +136,8 @@ fn start_bridge() -> Result<BridgeInfo, String> {
             &port.to_string(),
             "--host",
             "0.0.0.0",
+            "--cooldown",
+            &cooldown.to_string(),
         ])
         .current_dir(&multilector_dir)
         .creation_flags(0x08000000) // CREATE_NO_WINDOW: sin consola negra de node

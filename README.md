@@ -20,6 +20,7 @@ Móvil (https://IP-del-equipo:8443) --> puente Node.js --> TCP IP:puerto destino
 Descarga e instala el MSI desde [Releases](https://github.com/jzgapps/multiLector/releases), ábrelo y pulsa **Iniciar puente**. Muestra la URL y un código QR para abrir la app desde el celular.
 
 - El menú **Archivo** (y el clic derecho en el icono de la bandeja del sistema) ofrece **Minimizar a bandeja** y **Salir**; el botón **X** de la barra de título también minimiza a bandeja (el puente sigue corriendo hasta que elijas Salir).
+- Campo **Espera entre lecturas (ms)** (por defecto 800): evita enviar el mismo código dos veces seguidas; se guarda en el equipo y se aplica al iniciar el puente.
 - Requisitos: Node.js instalado y el repo multiLector en la máquina (se busca automáticamente; fallback: `D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector`).
 
 ### Opción B: manual
@@ -37,7 +38,7 @@ node server/local-bridge.js
 4. **Leer**: pide permiso de cámara, escanea y envía el código + `\n`. Botón de flash si el dispositivo lo permite.
 5. **Simular báscula**: peso máximo configurable, número aleatorio entre 0 y el máximo con 3 decimales, enviado + `\n`.
 
-Variable `PORT` cambia el puerto HTTPS (por defecto 8443).
+Variable `PORT` cambia el puerto HTTPS (por defecto 8443). Argumento `--cooldown <ms>` fija la espera entre lecturas del mismo código (por defecto 800, 0 lo desactiva).
 
 ## Documentación
 

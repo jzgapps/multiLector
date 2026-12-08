@@ -13,10 +13,17 @@ const selfsigned = require("selfsigned");
 const args = process.argv.slice(2);
 let PORT = Number(process.env.PORT) || 8443;
 let HOST = "0.0.0.0";
+let COOLDOWN = 800; // ms mínimos entre envíos del mismo código (evita duplicados)
 for (let i = 0; i < args.length; i++) {
   if (args[i] === "--port" && args[i + 1]) PORT = Number(args[i + 1]);
   if (args[i] === "--host" && args[i + 1]) HOST = args[i + 1];
+  if (args[i] === "--cooldown" && args[i + 1]) {
+    COOLDOWN = Math.min(60000, Math.max(0, Number(args[i + 1]) || 0));
+  }
 }
+
+// Último código enviado (clave ip:puerto:datos) y cuándo, para el cooldown
+let lastSent = { key: "", at: 0 };
 const STATIC_DIR = path.join(__dirname, "..", "static");
 const CERT_DIR = path.join(__dirname, ".cert");
 const MIME = {
@@ -58,6 +65,14 @@ async function handler(req, res) {
     if (!p.ip || !Number.isInteger(port) || typeof p.data !== "string" || !p.data) {
       return json(res, 400, { error: "Faltan campos: ip, port, data" });
     }
+    // Cooldown: si es el mismo código y aún no pasó la espera, no se reenvía
+    const key = `${String(p.ip).trim()}:${port}:${p.data}`;
+    const now = Date.now();
+    if (COOLDOWN > 0 && key === lastSent.key && now - lastSent.at < COOLDOWN) {
+      console.log(`TCP DUP omitido (espera ${COOLDOWN} ms): ${JSON.stringify(p.data)}`);
+      return json(res, 200, { dedup: true });
+    }
+    lastSent = { key, at: now };
     try {
       const sent = await sendTcp(String(p.ip).trim(), port, p.data);
       console.log(`TCP -> ${p.ip}:${port} ${JSON.stringify(p.data)}`);
