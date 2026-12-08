@@ -147,3 +147,11 @@ REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiForm
   * MSI 1.3.0 compilado (npx tauri build) y probado: instalacion (1150 archivos, FileVersion 1.3.0, req-check.ps1 empaquetado), TUI silencioso (-Check 0/1), consola TUI si falta Node, E2E HTTP->TCP 200 {"sent":15}.
   * Release v1.9.0 en GitHub (https://github.com/jzgapps/multiLector/releases/tag/v1.9.0) con multiLector Bridge_1.3.0_x64_en-US.msi + GUIA-USUARIO.pdf + GUIA-DESARROLLADOR.pdf. Rollback: tag v1.8.2.
   * Pendiente sin resolver: desinstalacion con el puente VIVO (mata procesos pero no elimina carpeta si hay archivos bloqueados) — documentado como limitacion; el usuario debe cerrar la app antes de desinstalar.
+
+- 2026-12-08 (v1.9.0 fix WebView2) — commit 7816fd8, tag v1.9.0 actualizado (NO pusheado a GH):
+  * Test-WebView2 (req-check.ps1) y webview2_ok (main.rs): ahora buscan el binario msedgewebview2.exe directamente en rutas tipicas de instalacion (C:\Program Files y C:\Program Files (x86), tanto Microsoft\EdgeWebView\Application como Microsoft\Edge\Application) ademas de verificar el registro y la variable WEBVIEW2_BROWSER_EXECUTABLE_FOLDER.
+  * Si Microsoft Edge esta instalado (msedge.exe en rutas tipicas), se asume que trae WebView2 (especialmente en Win 11).
+  * Arreglado acceso a variable de entorno ProgramFiles(x86) en PowerShell: requiere ${env:ProgramFiles(x86)} por los parentesis en el nombre.
+  * Comentarios de Rust corregidos de # (invalido) a //.
+  * MSI 1.3.0 recompilado con ambos cambios. Verificado: req-check.ps1 -Check exit 0.
+  * Pendiente: pushear a GitHub y crear release (esperando instruccion del usuario).
