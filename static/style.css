@@ -279,7 +279,8 @@ button { font-family: inherit; cursor: pointer; }
   letter-spacing: .1em;
   color: var(--text-dim);
 }
-.field input {
+.field input,
+.field select {
   width: 100%;
   padding: 13px 14px;
   font-size: 1.05rem;
@@ -290,7 +291,8 @@ button { font-family: inherit; cursor: pointer; }
   border-radius: 10px;
   outline: none;
 }
-.field input:focus { border-color: var(--amber-deep); }
+.field input:focus,
+.field select:focus { border-color: var(--amber-deep); }
 
 .field-hint {
   margin-top: 4px;

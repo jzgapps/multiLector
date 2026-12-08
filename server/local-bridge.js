@@ -26,7 +26,7 @@ function json(res, code, obj) {
 
 function sendTcp(ip, port, data) {
   return new Promise((resolve, reject) => {
-    const finalData = data.endsWith("\n") ? data : data + "\n";
+    const finalData = /[\r\n]$/.test(data) ? data : data + "\n";
     const s = net.connect({ host: ip, port }, () => s.end(finalData, () => resolve(Buffer.byteLength(finalData))));
     s.setTimeout(5000, () => { s.destroy(); reject(new Error("tiempo de espera agotado")); });
     s.on("error", reject);

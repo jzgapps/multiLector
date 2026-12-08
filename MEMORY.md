@@ -55,3 +55,6 @@ Aplicacion web responsive para leer codigos de barras con la camara del disposit
 ## VERSION FUNCIONAL DE REFERENCIA: v1.4.1 (tag git: v1.4.1-funcional, commit del release v1.4.1)
 Confirmado por el usuario (2026-12-08): el lector por camara funciona en iOS (iPhone 12 Pro Max) y Android, con escaneo continuo y boton Capturar.
 REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiFormatReader + HTMLCanvasElementLuminanceSource + HybridBinarizer, BarcodeDetector si existe, ZXing local en static/vendor/zxing.min.js, boton #reader-capture, img #reader-still) NO se debe alterar. Si cualquier cambio daña el lector, restaurar esa seccion desde el tag: git checkout v1.4.1-funcional -- static/app.js static/index.html static/style.css static/vendor
+
+- 2026-12-08 (v1.5.0): Fin de linea configurable (LF por defecto, CRLF, CR) en el modal de configuracion. Verificado con receptor TCP crudo: el puente envia 0a / 0d0a / 0d correctamente (y agrega 0a si el dato no trae terminador). Si la app receptora no ve el salto, probar CRLF. OJO: Node no recarga codigo; reiniciar el puente tras cada cambio en server/local-bridge.js. Seccion del lector sin cambios vs v1.4.1-funcional.
+

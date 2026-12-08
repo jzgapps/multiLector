@@ -16,7 +16,8 @@ const store = {
   },
 };
 
-const APP_VERSION = "1.4.1";
+const APP_VERSION = "1.5.0";
+const EOLS = { lf: "\n", crlf: "\r\n", cr: "\r" };
 
 /* ---------------- toasts ---------------- */
 let toastTimer;
@@ -71,7 +72,7 @@ async function sendTcp(data) {
   const res = await fetch("/api/tcp", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ip: cfg.ip, port: cfg.port, data }),
+    body: JSON.stringify({ ip: cfg.ip, port: cfg.port, data: data.replace(/[\r\n]+$/, "") + (EOLS[cfg.eol] || "\n") }),
   });
   if (!res.ok) {
     let detail = `HTTP ${res.status}`;
@@ -88,6 +89,7 @@ function openConfig(firstRun) {
   const cfg = store.cfg;
   $("cfg-ip").value = cfg ? cfg.ip : "";
   $("cfg-port").value = cfg ? String(cfg.port) : "";
+  $("cfg-eol").value = (cfg && cfg.eol) || "lf";
   $("cfg-error").hidden = true;
   $("cfg-cancel").hidden = firstRun;
   $("modal-config").hidden = false;
@@ -137,7 +139,7 @@ $("cfg-save").addEventListener("click", () => {
     err.hidden = false;
     return;
   }
-  store.cfg = { ip, port };
+  store.cfg = { ip, port, eol: $("cfg-eol").value };
   err.hidden = true;
   $("modal-config").hidden = true;
   refreshConn();
