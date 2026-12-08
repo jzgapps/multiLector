@@ -45,3 +45,6 @@ Aplicacion web responsive para leer codigos de barras con la camara del disposit
 - Cámara: solicita permisos solo al hacer clic en Leer
 - Configuración: modal obligatorio antes de abrir cámara si falta config
 - Flash: detecta soporte torch, oculta si no disponible (iOS/Safari)
+
+- 2026-12-08 (v1.3.0): CAUSA RAIZ del bug 'solo marco amarillo': .reader/.overlay tenian display:flex que anulaba el atributo hidden -> agregado [hidden]{display:none !important}. Puente reescrito (Node puro, HTTPS autofirmado puerto 8443, sirve static + /api/tcp) porque camara exige HTTPS y pagina https no puede llamar http local (mixed content). Config simplificada a IP+puerto destino (57892 es el DESTINO TCP, no el puente). Vercel solo sirve la UI.
+

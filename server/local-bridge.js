@@ -1,176 +1,97 @@
-/* multiLector — servidor puente local TCP
-   Ejecutar en la maquina local que tiene acceso a la red (ej. 192.168.1.29:57892).
-   Recibe HTTP POST desde Vercel y reenvia por TCP real al destino configurado.
-   Tambien acepta WebSocket para envio de datos en tiempo real.
-*/
+/* multiLector — servidor local: sirve la app por HTTPS y envia por TCP.
+   Uso: node server/local-bridge.js   (puerto HTTPS por defecto 8443)
+   Abrir desde el movil: https://<IP-de-este-equipo>:8443  (aceptar el aviso del certificado) */
 
-import { createServer } from "http";
-import { Socket } from "net";
-import { WebSocketServer } from "ws";
+const https = require("https");
+const http = require("http");
+const net = require("net");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const selfsigned = require("selfsigned");
 
-const PORT = process.env.PORT || 57892;
-const HOST = "0.0.0.0";
+const PORT = Number(process.env.PORT) || 8443;
+const STATIC_DIR = path.join(__dirname, "..", "static");
+const CERT_DIR = path.join(__dirname, ".cert");
+const MIME = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
+  ".webmanifest": "application/manifest+json",
+};
 
-// Conexiones TCP activas por destino (ip:port -> socket)
-const tcpConnections = new Map();
-
-function getTcpConnKey(ip, port) {
-  return `${ip}:${port}`;
+function json(res, code, obj) {
+  res.writeHead(code, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+  res.end(JSON.stringify(obj));
 }
 
-function ensureTcpConnection(ip, port) {
-  const key = getTcpConnKey(ip, port);
-  let sock = tcpConnections.get(key);
-  if (sock && !sock.destroyed) {
-    return Promise.resolve(sock);
-  }
+function sendTcp(ip, port, data) {
   return new Promise((resolve, reject) => {
-    const s = new Socket();
-    s.connect(parseInt(port, 10), ip, () => {
-      tcpConnections.set(key, s);
-      resolve(s);
-    });
-    s.on("error", (err) => {
-      tcpConnections.delete(key);
-      reject(err);
-    });
-    s.on("close", () => {
-      tcpConnections.delete(key);
-    });
+    const s = net.connect({ host: ip, port }, () => s.end(data, () => resolve(Buffer.byteLength(data))));
+    s.setTimeout(5000, () => { s.destroy(); reject(new Error("tiempo de espera agotado")); });
+    s.on("error", reject);
   });
 }
 
-function closeTcpConnection(ip, port) {
-  const key = getTcpConnKey(ip, port);
-  const sock = tcpConnections.get(key);
-  if (sock && !sock.destroyed) {
-    sock.destroy();
-  }
-  tcpConnections.delete(key);
-}
-
-const httpServer = createServer(async (req, res) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-
+async function handler(req, res) {
+  const url = new URL(req.url, "http://x");
   if (req.method === "OPTIONS") {
-    res.status(204).end();
-    return;
+    res.writeHead(204, {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    });
+    return res.end();
   }
-
-  const url = new URL(req.url || "", `http://${req.headers.host}`);
-
-  // Health check
-  if (url.pathname === "/health" && req.method === "GET") {
-    res.status(200).json({ status: "ok", port: PORT });
-    return;
-  }
-
-  // TCP send endpoint
   if (url.pathname === "/api/tcp" && req.method === "POST") {
     let body = "";
-    for await (const chunk of req) {
-      body += chunk;
-    }
-    let payload;
-    try {
-      payload = JSON.parse(body);
-    } catch {
-      res.status(400).json({ error: "Cuerpo JSON invalido" });
-      return;
-    }
-    const { ip, port, data } = payload;
-    if (!ip || !port || !data) {
-      res.status(400).json({ error: "Faltan campos: ip, port, data" });
-      return;
+    for await (const c of req) body += c;
+    let p;
+    try { p = JSON.parse(body); } catch { return json(res, 400, { error: "JSON invalido" }); }
+    const port = Number(p.port);
+    if (!p.ip || !Number.isInteger(port) || typeof p.data !== "string" || !p.data) {
+      return json(res, 400, { error: "Faltan campos: ip, port, data" });
     }
     try {
-      const sock = await ensureTcpConnection(ip.trim(), parseInt(port, 10));
-      sock.write(data + "\n");
-      res.status(200).json({ sent: Buffer.byteLength(data + "\n") });
-    } catch (err) {
-      res.status(502).json({ error: `No se pudo conectar a ${ip}:${port}: ${err.message}` });
-    }
-    return;
-  }
-
-  // Close TCP connection endpoint
-  if (url.pathname === "/api/tcp/close" && req.method === "POST") {
-    let body = "";
-    for await (const chunk of req) {
-      body += chunk;
-    }
-    let payload;
-    try {
-      payload = JSON.parse(body);
-    } catch {
-      res.status(400).json({ error: "Cuerpo JSON invalido" });
-      return;
-    }
-    const { ip, port } = payload;
-    closeTcpConnection(ip, port);
-    res.status(200).json({ closed: true });
-    return;
-  }
-
-  res.status(404).json({ error: "No encontrado" });
-});
-
-// WebSocket server para envio de datos en tiempo real
-const wss = new WebSocketServer({ server: httpServer, path: "/ws" });
-
-wss.on("connection", (ws) => {
-  let currentIp = null;
-  let currentPort = null;
-  let tcpSocket = null;
-
-  ws.on("message", (message) => {
-    try {
-      const data = JSON.parse(message.toString());
-      if (data.type === "connect") {
-        // Conectar TCP al destino
-        currentIp = data.ip;
-        currentPort = data.port;
-        ensureTcpConnection(currentIp, parseInt(currentPort, 10))
-          .then((sock) => {
-            tcpSocket = sock;
-            tcpSocket.on("data", (chunk) => {
-              ws.send(JSON.stringify({ type: "tcp-data", data: chunk.toString() }));
-            });
-            tcpSocket.on("close", () => {
-              tcpSocket = null;
-              ws.send(JSON.stringify({ type: "tcp-disconnected" }));
-            });
-            tcpSocket.on("error", (err) => {
-              ws.send(JSON.stringify({ type: "tcp-error", error: err.message }));
-            });
-          })
-          .catch((err) => {
-            ws.send(JSON.stringify({ type: "tcp-connect-error", error: err.message }));
-          });
-      } else if (data.type === "send" && tcpSocket) {
-        tcpSocket.write(data.data + "\n");
-        ws.send(JSON.stringify({ type: "sent", bytes: Buffer.byteLength(data.data + "\n") }));
-      } else if (data.type === "disconnect") {
-        if (tcpSocket) {
-          tcpSocket.destroy();
-          tcpSocket = null;
-        }
-      }
+      const sent = await sendTcp(String(p.ip).trim(), port, p.data);
+      console.log(`TCP -> ${p.ip}:${port} ${JSON.stringify(p.data)}`);
+      return json(res, 200, { sent });
     } catch (e) {
-      ws.send(JSON.stringify({ type: "error", error: e.message }));
+      console.log(`TCP ERROR ${p.ip}:${port} ${e.message}`);
+      return json(res, 502, { error: `No se pudo conectar a ${p.ip}:${port}: ${e.message}` });
+    }
+  }
+  if (req.method === "GET") {
+    const rel = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname).replace(/^\/+/, "");
+    const file = path.join(STATIC_DIR, rel);
+    if (file.startsWith(STATIC_DIR) && fs.existsSync(file) && fs.statSync(file).isFile()) {
+      res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-cache" });
+      return fs.createReadStream(file).pipe(res);
+    }
+  }
+  json(res, 404, { error: "No encontrado" });
+}
+
+async function loadCert() {
+  const key = path.join(CERT_DIR, "key.pem"), crt = path.join(CERT_DIR, "cert.pem");
+  if (fs.existsSync(key) && fs.existsSync(crt)) return { key: fs.readFileSync(key), cert: fs.readFileSync(crt) };
+  const ips = Object.values(os.networkInterfaces()).flat().filter((i) => i.family === "IPv4").map((i) => i.address);
+  const pems = await selfsigned.generate([{ name: "commonName", value: "multilector" }], {
+    days: 825, keySize: 2048,
+    extensions: [{ name: "subjectAltName", altNames: [
+      { type: 2, value: "localhost" }, ...ips.map((ip) => ({ type: 7, ip })),
+    ] }],
+  });
+  fs.mkdirSync(CERT_DIR, { recursive: true });
+  fs.writeFileSync(key, pems.private);
+  fs.writeFileSync(crt, pems.cert);
+  return { key: pems.private, cert: pems.cert };
+}
+
+loadCert().then((creds) => {
+  https.createServer(creds, handler).listen(PORT, "0.0.0.0", () => {
+    console.log("multiLector listo. Abre desde el movil (misma red) y acepta el certificado:");
+    for (const i of Object.values(os.networkInterfaces()).flat()) {
+      if (i.family === "IPv4" && !i.internal) console.log(`  https://${i.address}:${PORT}`);
     }
   });
-
-  ws.on("close", () => {
-    if (tcpSocket) {
-      tcpSocket.destroy();
-    }
-  });
-});
-
-httpServer.listen(PORT, HOST, () => {
-  console.log(`multiLector servidor puente escuchando en http://${HOST}:${PORT}`);
-  console.log(`WebSocket disponible en ws://${HOST}:${PORT}/ws`);
 });

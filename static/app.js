@@ -16,7 +16,7 @@ const store = {
   },
 };
 
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.3.0";
 
 /* ---------------- toasts ---------------- */
 let toastTimer;
@@ -66,10 +66,9 @@ async function sendTcp(data) {
   const cfg = store.cfg;
   if (!cfg) {
     openConfig(false);
-    throw new Error("Falta configurar servidor puente, IP y puerto");
+    throw new Error("Falta configurar IP y puerto");
   }
-  const base = cfg.serverUrl ? cfg.serverUrl.replace(/\/$/, "") : window.location.origin;
-  const res = await fetch(`${base}/api/tcp`, {
+  const res = await fetch("/api/tcp", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ip: cfg.ip, port: cfg.port, data }),
@@ -87,13 +86,12 @@ const cfgInitial = !store.cfg;
 
 function openConfig(firstRun) {
   const cfg = store.cfg;
-  $("cfg-server-url").value = cfg ? cfg.serverUrl || "" : "";
   $("cfg-ip").value = cfg ? cfg.ip : "";
   $("cfg-port").value = cfg ? String(cfg.port) : "";
   $("cfg-error").hidden = true;
   $("cfg-cancel").hidden = firstRun;
   $("modal-config").hidden = false;
-  setTimeout(() => $("cfg-server-url").focus(), 60);
+  setTimeout(() => $("cfg-ip").focus(), 60);
   setVersionLabels();
 }
 
@@ -117,16 +115,18 @@ $("cfg-cancel").addEventListener("click", () => {
   if (store.cfg) $("modal-config").hidden = true;
 });
 
+$("cfg-reset").addEventListener("click", () => {
+  localStorage.removeItem("multilector.cfg");
+  localStorage.removeItem("multilector.apiUrl");
+  $("modal-config").hidden = true;
+  toast("Configuracion reseteada. Configura nuevamente.", "ok");
+  setTimeout(() => openConfig(true), 500);
+});
+
 $("cfg-save").addEventListener("click", () => {
-  const serverUrl = $("cfg-server-url").value.trim();
   const ip = $("cfg-ip").value.trim();
   const port = Number($("cfg-port").value.trim());
   const err = $("cfg-error");
-  if (!validUrl(serverUrl)) {
-    err.textContent = "Escribe una URL valida, por ejemplo http://192.168.1.29:57892";
-    err.hidden = false;
-    return;
-  }
   if (!validIp(ip)) {
     err.textContent = "Escribe una IP valida, por ejemplo 192.168.1.100";
     err.hidden = false;
@@ -137,7 +137,7 @@ $("cfg-save").addEventListener("click", () => {
     err.hidden = false;
     return;
   }
-  store.cfg = { serverUrl, ip, port };
+  store.cfg = { ip, port };
   err.hidden = true;
   $("modal-config").hidden = true;
   refreshConn();
@@ -348,6 +348,19 @@ $("scale-send").addEventListener("click", async () => {
 $("scale-stop").addEventListener("click", stopScale);
 
 /* ---------------- arranque ---------------- */
-refreshConn();
-setVersionLabels();
-if (cfgInitial) openConfig(true);
+function init() {
+  try {
+    refreshConn();
+    setVersionLabels();
+    const cfg = store.cfg;
+    const cfgInitial = !cfg || !cfg.ip || !cfg.port;
+    if (cfgInitial) {
+      openConfig(true);
+    }
+  } catch (e) {
+    console.error("Error en inicializacion:", e);
+    toast("Error al iniciar la aplicacion. Refresca la pagina.", "err");
+  }
+}
+
+init();
