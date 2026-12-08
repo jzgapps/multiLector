@@ -33,3 +33,10 @@ App instalada en C:\Program Files\tcpReceiverServer. Ahora simula Enter tras peg
 - GitHub Pages desactivado
 - Proyecto Vercel multiLector eliminado
 
+
+## bridge-app (launcher Tauri) - fixes 2026-12-08
+- tauri.conf.json requiere "build.frontendDist": "../src" y "app.withGlobalTauri": true (sin frontendDist el exe compila pero arranca con "asset not found: index.html")
+- invoke: window.__TAURI__.core.invoke; QR: vendor local src/vendor/qrcode.js (qrcode-generator) - NO usar CDN de qrcode@1.5.3 (no publica bundle UMD, da 404)
+- node se lanza con creation_flags CREATE_NO_WINDOW; kill_child en RunEvent::Exit cierra el puente al salir de la app
+- find_multilector_dir() busca server/local-bridge.js desde exe, cwd y fallback D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector
+- target/ ignorado en git; rebuild: cd bridge-app && cargo tauri build (MSI en src-tauri/target/release/bundle/msi/)

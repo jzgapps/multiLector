@@ -72,3 +72,13 @@ REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiForm
 - GitHub Pages desactivado
 - Proyecto Vercel multiLector eliminado
 
+
+## 2026-12-08 - Fixes del launcher bridge-app (asset del release v1.6.0 actualizado)
+- Error "asset not found: index.html": tauri.conf.json no definia frontendDist. Solucion: "build": {"frontendDist": "../src"} + "app": {"withGlobalTauri": true}; eliminada la copia duplicada bridge-app/src-tauri/dist/
+- invoke correcto en Tauri 2: window.__TAURI__.core.invoke (antes __TAURI__.invoke daba "Tauri no disponible")
+- QR: el CDN qrcode@1.5.3/build/qrcode.min.js daba 404 (el paquete npm no trae bundle UMD). Ahora vendor local bridge-app/src/vendor/qrcode.js (qrcode-generator 1.4.4) y renderQR prueba versiones 1..10 hasta que quepa la URL
+- Detener y cierre: kill_child() (taskkill /T /F) registrado en el evento RunEvent::Exit porque run() no devuelve al cerrar la ventana; CREATE_NO_WINDOW para que node no abra consola negra
+- find_multilector_dir(): localiza server/local-bridge.js subiendo desde el exe y desde cwd, con fallback D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector (necesario para el exe instalado en Program Files)
+- bridge-app/src-tauri/target/ anadido a .gitignore y fuera del indice (3669 archivos; el push original subio un .rmeta de 91MB - GH001)
+- MSI re-subido al release v1.6.0 con --clobber (2981888 bytes = build final) y notas actualizadas
+- Verificado: QR+URL en pantalla (usuario), boton Iniciar arranca node (HTTPS 200), cierre de la ventana mata node, sin consola negra
