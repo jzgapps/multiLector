@@ -27,3 +27,9 @@ Aplicacion web responsive para leer codigos de barras con la camara del disposit
 
 ## Estado: COMPLETO
 Objetivo cumplido: app web Rust + frontend responsive, lector camara con flash, simulador bascula, config IP/puerto en localStorage con modal inicial, logo/iconos propios, repo en github.com/jzgapps/multiLector, README.md y release con documentacion de usuario.
+
+## Despliegue GitHub Pages
+- Sitio frontend estatico: https://jzgapps.github.io/multiLector/ (HTTP 200 verificado)
+- Workflow: .github/workflows/deploy.yml (despliega static/ en push a master)
+- Arquitectura: Pages solo sirve archivos estaticos; el endpoint /api/tcp (puente TCP en Rust) debe desplegarse por separado. El frontend acepta URL del backend opcional en el modal de configuracion (store.apiUrl).
+- Puerto inexistente -> 502 verificado en pruebas locales; codigo y peso recibidos con \n final.
