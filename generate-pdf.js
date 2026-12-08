@@ -1,4 +1,4 @@
-/* Genera GUIA-USUARIO.pdf desde GUIA-USUARIO.md (pdfkit, sin dependencias de red).
+/* Genera GUIA-USUARIO.pdf y GUIA-DESARROLLADOR.pdf desde sus .md (pdfkit, sin red).
    Uso: node generate-pdf.js */
 "use strict";
 
@@ -6,8 +6,15 @@ const fs = require("fs");
 const path = require("path");
 const PDFDocument = require("pdfkit");
 
-const MD = path.join(__dirname, "GUIA-USUARIO.md");
-const OUT = path.join(__dirname, "GUIA-USUARIO.pdf");
+const DOCS = ["GUIA-USUARIO", "GUIA-DESARROLLADOR"];
+
+for (const name of DOCS) {
+  build(name);
+}
+
+function build(name) {
+const MD = path.join(__dirname, name + ".md");
+const OUT = path.join(__dirname, name + ".pdf");
 
 const doc = new PDFDocument({ margin: 54, size: "A4" });
 doc.pipe(fs.createWriteStream(OUT));
@@ -56,3 +63,4 @@ for (const raw of lines) {
 
 doc.end();
 console.log("OK ->", OUT);
+}

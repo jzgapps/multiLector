@@ -15,6 +15,13 @@ Aplicación web responsive para leer códigos de barras con la cámara del dispo
 - `AGENTS.md` — reglas del proyecto. `MEMORY.md` — este archivo.
 
 ## Historial de cambios
+- 2026-12-08 (v1.8.1 / bridge v1.2.1) — **VERSION ESTABLE**:
+  * Solo bump de versiones + documentacion (sin cambios de codigo respecto a v1.8.0): app 1.8.1 (APP_VERSION + badge), bridge 1.2.1 (tauri.conf.json + Cargo.toml + footer).
+  * Nueva **GUIA-DESARROLLADOR.md** + PDF (`GUIA-DESARROLLADOR.pdf`): requisitos para correr los ejecutables (Node 18+ en PATH, repo en la maquina, firewall, certificado), modos usuario/manual, parametros y endpoints del puente, como compilar el MSI (Rust + MSVC Build Tools), estructura del repo, pruebas basicas y flujo de release.
+  * `generate-pdf.js` ahora genera ambos PDF (GUIA-USUARIO + GUIA-DESARROLLADOR) desde sus .md; guiones fuera de Latin-1 reemplazados para que Helvetica los renderice.
+  * GUIA-USUARIO.md/pdf subido a v1.8.1.
+  * MSI **1.2.1** compilado, instalado (FileVersion 1.2.1) y probado: UIA abre puente -> cmdline `--cooldown 800`, TEST PASS dedup contra el puente real, Archivo→Salir mata app+node.
+  * Release **v1.8.1** (estable) con `multiLector Bridge_1.2.1_x64_en-US.msi` + `GUIA-USUARIO.pdf` + `GUIA-DESARROLLADOR.pdf`. Rollback: tag `v1.8.0`.
 - 2026-12-08 (v1.8.0 / bridge v1.2.0): espera entre lecturas (anti-duplicados):
   * server/local-bridge.js: arg `--cooldown <ms>` (0..60000, por defecto 800). Clave de dedup = `ip:puerto:datos`; si el mismo dato llega antes de la espera, responde `{dedup:true}` y NO reenvía por TCP. `lastSent` en módulo.
   * bridge-app UI: campo "Espera entre lecturas (ms)" (id `cooldown-input`, 0..60000, guardado en localStorage `bridge.cooldown`, por defecto 800) que pasa `start_bridge({cooldown})` → main.rs lo añade al cmdline de node (`--cooldown N`).

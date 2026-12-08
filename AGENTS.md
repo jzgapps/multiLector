@@ -27,7 +27,7 @@ App instalada en C:\Program Files\tcpReceiverServer. Ahora simula Enter tras peg
 - Carpeta bridge-app/ contiene el launcher Tauri que inicia el servidor puente Node.js local
 - server/local-bridge.js acepta --port y --host para ejecutar en puerto libre
 - Build: cd bridge-app && cargo tauri build genera MSI en src-tauri/target/release/bundle/msi/
-- MSI instalado: multiLector Bridge_1.2.0_x64_en-US.msi (bridge-app v1.2.0)
+- MSI instalado: multiLector Bridge_1.2.1_x64_en-US.msi (bridge-app v1.2.1, version estable v1.8.1)
 - Espera entre lecturas (anti-duplicados): `--cooldown <ms>` en server/local-bridge.js (por defecto 800); parametrizable desde el campo de la UI del Bridge (localStorage `bridge.cooldown`)
 - El puente sirve la app estatica por HTTPS local; desde el celular se escanea el codigo QR o se abre la URL mostrada por la app de escritorio
 - Todo queda en local (sin GitHub Pages ni Vercel)

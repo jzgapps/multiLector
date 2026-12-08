@@ -1,6 +1,6 @@
 [package]
 name = "bridge-app"
-version = "1.2.0"
+version = "1.2.1"
 edition = "2021"
 description = "Puente local multiLector - servidor TCP para lectura de códigos de barras"
 

@@ -42,7 +42,7 @@ Variable `PORT` cambia el puerto HTTPS (por defecto 8443). Argumento `--cooldown
 
 ## Documentación
 
-Guía de usuario en PDF en [Releases](https://github.com/jzgapps/multiLector/releases).
+- Guía de usuario (PDF) y **Guía del Desarrollador** (requisitos para correr los ejecutables, compilar el Bridge y hacer releases) en [Releases](https://github.com/jzgapps/multiLector/releases). Fuentes editables: `GUIA-USUARIO.md` y `GUIA-DESARROLLADOR.md`; se regeneran los PDF con `node generate-pdf.js`.
 
 ## Licencia
 
