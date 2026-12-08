@@ -1,6 +1,6 @@
 {
   "productName": "multiLector Bridge",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "identifier": "com.jzgapps.multilector.bridge",
   "build": {
     "frontendDist": "../src"
@@ -27,6 +27,7 @@
     "resources": {
       "../../server/*.js": "server/",
       "../../static/": "static/",
+      "../setup/req-check.ps1": "setup/req-check.ps1",
       "../../node_modules/selfsigned/": "node_modules/selfsigned/",
       "../../node_modules/@noble/hashes/": "node_modules/@noble/hashes/",
       "../../node_modules/@peculiar/asn1-cms/": "node_modules/@peculiar/asn1-cms/",

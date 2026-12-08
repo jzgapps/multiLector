@@ -1,6 +1,6 @@
 # multiLector — Guia del Desarrollador
 
-Version 1.8.2 · Bridge 1.2.2
+Version 1.9.0 · Bridge 1.3.0
 
 ## 1. Requisitos del sistema
 
@@ -37,6 +37,8 @@ Para CORRER los ejecutables (sin compilar nada):
 - Firewall de Windows: permite trafico entrante en el puerto HTTPS efimero del puente y salida TCP al puerto destino (ej. 57892).
 
 No hace falta: Visual Studio, Rust, ni cuenta de Vercel/GitHub para usar el sistema. **Tampoco hace falta clonar el repo en una maquina con el MSI instalado**: el instalador lleva `server/local-bridge.js`, `static/` y `node_modules/` junto al .exe (ver seccion 5).
+
+**Verificacion automatica al abrir el Bridge**: `main.rs` comprueba en silencio Node.js 18+, WebView2 y la instalacion completa antes de crear la ventana. Si falta algo, se abre una consola con el TUI `setup/req-check.ps1` (PowerShell, no necesita Node) que permite instalar Node LTS o WebView2 con winget, repairar winget, consultar la guia Fixed Version (seccion 8) y re-verificar; el Bridge solo continua cuando todo este en verde. Modo script: `req-check.ps1 -Check` (silencioso, exit 0 = OK).
 
 ## 2. Correr el sistema (modo usuario)
 
@@ -94,8 +96,9 @@ Desarrollo con recarga en vivo: `npx tauri dev` (abre la ventana con el frontend
 - `server/local-bridge.js` - puente HTTPS + TCP (Node.js; su unica dependencia externa es `selfsigned` + su arbol: 22 paquetes, ~6 MB).
 - `bridge-app/` - launcher Tauri 2 (Rust) que arranca/detiene el puente, bandeja del sistema y menues.
   - `src/` - UI del launcher (index.html, app.js, style.css, vendor/qrcode.js).
-  - `src-tauri/src/main.rs` - comandos `start_bridge`/`stop_bridge`/`get_config`, tray y menu.
-  - `src-tauri/tauri.conf.json` - `bundle.resources` empaqueta en el MSI: `server/*.js`, `static/` y los 22 paquetes de `node_modules/` necesarios para el certificado.
+  - `setup/req-check.ps1` - verificacion de requisitos + TUI de consola (se abre si falta Node/WebView2).
+  - `src-tauri/src/main.rs` - comandos `start_bridge`/`stop_bridge`/`get_config`, tray, menu y la verificacion de requisitos previa al arranque.
+  - `src-tauri/tauri.conf.json` - `bundle.resources` empaqueta en el MSI: `server/*.js`, `static/`, `setup/req-check.ps1` y los 22 paquetes de `node_modules/`.
 - `api/tcp.js` - proxy TCP (legado Vercel; el sistema corre local, no se usa en produccion).
 - `GUIA-USUARIO.md` / `GUIA-DESARROLLADOR.md` - fuentes de los PDF (generados con `node generate-pdf.js`).
 - `MEMORY.md` - memoria y historial. `AGENTS.md` - reglas del proyecto.
@@ -106,6 +109,7 @@ Layout que deja el MSI en la raiz de instalacion (junto al .exe):
 C:\Program Files\multiLector Bridge\
   bridge-app.exe
   server\local-bridge.js
+  setup\req-check.ps1
   static\...
   node_modules\... (selfsigned + arbol)
 ```
@@ -116,7 +120,9 @@ Orden de busqueda de `find_multilector_dir()` en `main.rs` (primero que encuentr
 2. Directorio de trabajo del proceso.
 3. `%USERPROFILE%\multiLector` (copia manual del repo, si existe).
 
-Certificados: `server/.cert/` si la carpeta es escribible (modo repo/desarrollo); si no (Program Files), el puente usa `%USERPROFILE%\.multilector\cert`. Se genera en el primer arranque y se reutiliza.
+Certificados: en el repo/desarrollo usa `server/.cert/`; **nunca** en Program Files (aunque haya permisos de escritura): ahi el puente usa `%USERPROFILE%\.multilector\cert` para que la desinstalacion no deje archivos sueltos. Se genera en el primer arranque y se reutiliza.
+
+Desinstalacion: el MSI borra todo lo que instala. Como el certificado se guarda en %USERPROFILE%\.multilector\cert (no en Program Files), no quedan archivos desconocidos y la carpeta C:\Program Files\multiLector Bridge se elimina por completo. **Cerrar la app (Archivo > Salir) antes de desinstalar** para que ningún archivo quede bloqueado; si la app esta abierta, los archivos bloqueados se programan para borrar al reiniciar (comportamiento estandar de Windows).
 
 ## 6. Pruebas basicas
 
@@ -124,6 +130,9 @@ Certificados: `server/.cert/` si la carpeta es escribible (modo repo/desarrollo)
 - Lector: servir por HTTPS y escanear un EAN-13/Code128/QR reales.
 - Bandeja: X -> la app sigue viva y el puerto HTTPS responde; Archivo -> Salir mata app y node (`taskkill /T /F`).
 - Version: comprobar `FileVersion` del exe instalado y el badge en la UI.
+- Requisitos: `powershell -File setup\req-check.ps1 -Check` debe salir 0; con un PATH sin `node` debe salir 1 y el Bridge debe abrir la consola del TUI.
+- Desinstalar: con el puente en marcha, desinstalar desde Programas y características; al terminar no debe quedar `C:\Program Files\multiLector Bridge` ni registro de desinstalacion.
+- Upgrade: instalar la version nueva sobre la anterior; los archivos nuevos deben quedar intactos (no los borra la limpieza de la version anterior).
 
 ## 7. Release
 
@@ -173,3 +182,4 @@ El script detecta automaticamente cualquier `Microsoft.WebView2.FixedVersionRunt
 ```
 
 Resultado esperado: la ruta completa hacia la carpeta de binarios dentro de `C:\WebView2Global`.
+

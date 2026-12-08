@@ -21,7 +21,8 @@ Descarga e instala el MSI desde [Releases](https://github.com/jzgapps/multiLecto
 
 - El menú **Archivo** (y el clic derecho en el icono de la bandeja del sistema) ofrece **Minimizar a bandeja** y **Salir**; el botón **X** de la barra de título también minimiza a bandeja (el puente sigue corriendo hasta que elijas Salir).
 - Campo **Espera entre lecturas (ms)** (por defecto 800): evita enviar el mismo código dos veces seguidas; se guarda en el equipo y se aplica al iniciar el puente.
-- Requisitos: Node.js 18+ en el PATH y Microsoft Edge WebView2 Runtime (`winget install --id Microsoft.EdgeWebView2Runtime --source winget -e --silent --accept-package-agreements --accept-source-agreements`; en Windows 11 ya viene). El MSI trae `server/`, `static/` y `node_modules/` junto al .exe: **no hace falta clonar el repo**. Fallback opcional: `%USERPROFILE%\multiLector`.
+- Requisitos: Node.js 18+ en el PATH y Microsoft Edge WebView2 Runtime (`winget install --id Microsoft.EdgeWebView2Runtime --source winget -e --silent --accept-package-agreements --accept-source-agreements`; en Windows 11 ya viene). El MSI trae `server/`, `static/` y `node_modules/` junto al .exe: **no hace falta clonar el repo**. Fallback opcional: `%USERPROFILE%\multiLector`. Si falta algo al abrir el Bridge, una consola (TUI) instala lo necesario con winget antes de arrancar.
+- La desinstalacion elimina por completo `C:\Program Files\multiLector Bridge` (matando antes el proceso del puente); en un upgrade no se borra nada.
 
 ### Opción B: manual
 

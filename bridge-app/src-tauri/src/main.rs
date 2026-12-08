@@ -112,6 +112,117 @@ fn find_multilector_dir() -> Option<std::path::PathBuf> {
     None
 }
 
+fn node_ok() -> bool {
+    match Command::new("node").arg("--version").creation_flags(0x08000000).output() {
+        Ok(o) => String::from_utf8_lossy(&o.stdout)
+            .trim()
+            .strip_prefix('v')
+            .and_then(|v| v.split('.').next())
+            .and_then(|n| n.parse::<u32>().ok())
+            .map(|n| n >= 18)
+            .unwrap_or(false),
+        Err(_) => false,
+    }
+}
+
+fn webview2_ok() -> bool {
+    if let Ok(dir) = std::env::var("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER") {
+        if std::path::Path::new(&dir).join("msedgewebview2.exe").exists() {
+            return true;
+        }
+    }
+    const KEYS: [&str; 3] = [
+        r"HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+        r"HKLM\SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+        r"HKCU\SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+    ];
+    for key in KEYS {
+        if let Ok(out) = Command::new("reg").args(["query", key, "/v", "pv"]).output() {
+            let s = String::from_utf8_lossy(&out.stdout);
+            if out.status.success() && s.contains("pv") && !s.contains("0.0.0.0") {
+                return true;
+            }
+        }
+    }
+    if let Ok(pf86) = std::env::var("ProgramFiles(x86)") {
+        if std::path::Path::new(&pf86)
+            .join("Microsoft\\EdgeWebView\\Application")
+            .exists()
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn install_ok() -> bool {
+    find_multilector_dir()
+        .map(|d| d.join("node_modules").join("selfsigned").join("package.json").exists())
+        .unwrap_or(false)
+}
+
+fn requirements_missing() -> Vec<&'static str> {
+    let mut missing = Vec::new();
+    if !node_ok() {
+        missing.push("Node.js 18 o superior");
+    }
+    if !webview2_ok() {
+        missing.push("Microsoft Edge WebView2 Runtime");
+    }
+    if !install_ok() {
+        missing.push("Instalacion completa (server/static/node_modules)");
+    }
+    missing
+}
+
+// Verificacion silenciosa al arrancar: si todo OK, el Bridge sigue normal.
+// Si falta algo, abre el TUI de consola (setup/req-check.ps1) para instalarlo
+// desde ahi; el Bridge solo continua cuando la verificacion este en verde.
+fn ensure_requirements() -> bool {
+    if requirements_missing().is_empty() {
+        return true;
+    }
+    // setup/req-check.ps1 subiendo desde el exe y desde el cwd
+    let mut starts = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(p) = exe.parent() {
+            starts.push(p.to_path_buf());
+        }
+    }
+    if let Ok(cwd) = std::env::current_dir() {
+        starts.push(cwd);
+    }
+    let mut script = None;
+    'outer: for start in starts {
+        let mut dir = start;
+        for _ in 0..8 {
+            let candidate = dir.join("setup").join("req-check.ps1");
+            if candidate.exists() {
+                script = Some(candidate);
+                break 'outer;
+            }
+            if !dir.pop() {
+                break;
+            }
+        }
+    }
+    if let Some(script) = script {
+        let _ = Command::new("powershell")
+            .args([
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                script.to_str().unwrap_or(""),
+            ])
+            .creation_flags(0x00000010) // CREATE_NEW_CONSOLE: el TUI tiene su propia ventana
+            .status();
+        // Re-verifica; si sigue incompleto, el propio script ya explico el motivo
+        return requirements_missing().is_empty();
+    }
+    true // sin script (caso raro): no bloquear el arranque
+}
+
 #[tauri::command]
 fn start_bridge(cooldown: Option<u64>) -> Result<BridgeInfo, String> {
     kill_child();
@@ -176,6 +287,10 @@ fn stop_bridge() -> Result<(), String> {
 }
 
 fn main() {
+    // Requisitos primero (antes de crear la ventana: sin WebView2 no podria abrirse)
+    if !ensure_requirements() {
+        return;
+    }
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![get_config, start_bridge, stop_bridge])
         // Botón X / Cerrar de la barra de título: minimize a la bandeja en vez de salir

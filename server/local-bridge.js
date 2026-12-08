@@ -25,8 +25,14 @@ for (let i = 0; i < args.length; i++) {
 // Último código enviado (clave ip:puerto:datos) y cuándo, para el cooldown
 let lastSent = { key: "", at: 0 };
 const STATIC_DIR = path.join(__dirname, "..", "static");
-// .cert junto al servidor si es escribible; en Program Files no lo es → perfil del usuario
+// .cert junto al servidor en modo repo; NUNCA en Program Files (dejaría archivos
+// que el MSI no conoce y la carpeta sobreviviría a la desinstalación) → perfil
 const CERT_DIR = (() => {
+  const underProgramFiles = ["ProgramFiles", "ProgramFiles(x86)"].some((v) => {
+    const base = process.env[v];
+    return base && __dirname.toLowerCase().startsWith(base.toLowerCase());
+  });
+  if (underProgramFiles) return path.join(os.homedir(), ".multilector", "cert");
   const local = path.join(__dirname, ".cert");
   try {
     fs.mkdirSync(local, { recursive: true });

@@ -1,0 +1,187 @@
+# req-check.ps1 — Verificacion de requisitos de multiLector Bridge
+#   -Check : verificacion silenciosa para el arranque (exit 0 = todo OK, 1 = falta algo)
+#   (sin args) : TUI de consola para instalar lo que falte desde aqui mismo.
+# Sin dependencia de Node.js (puede ser justo lo que falte).
+param([switch]$Check)
+
+$ErrorActionPreference = "SilentlyContinue"
+$WebView2Id = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+
+function Test-Node {
+    if (-not (Get-Command node -ErrorAction SilentlyContinue)) { return $false }
+    $v = & node --version 2>$null
+    if ("$v" -match '^v(\d+)') { return ([int]$Matches[1] -ge 18) }
+    return $false
+}
+
+function Test-WebView2 {
+    if ($env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER) {
+        if (Test-Path (Join-Path $env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER "msedgewebview2.exe")) { return $true }
+    }
+    $keys = @(
+        "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\$WebView2Id",
+        "HKLM:\SOFTWARE\Microsoft\EdgeUpdate\Clients\$WebView2Id",
+        "HKCU:\SOFTWARE\Microsoft\EdgeUpdate\Clients\$WebView2Id"
+    )
+    foreach ($k in $keys) {
+        $pv = (Get-ItemProperty $k -ErrorAction SilentlyContinue).pv
+        if ($pv -and $pv -ne "0.0.0.0") { return $true }
+    }
+    if (Test-Path "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application") { return $true }
+    return $false
+}
+
+# Instalacion completa: sube desde el script hasta encontrar server/local-bridge.js
+function Get-InstallRoot {
+    $dir = $PSScriptRoot
+    for ($i = 0; $i -lt 8 -and $dir; $i++) {
+        if (Test-Path (Join-Path $dir "server\local-bridge.js")) { return $dir }
+        $dir = Split-Path $dir -Parent
+    }
+    return $null
+}
+
+function Test-Install {
+    $root = Get-InstallRoot
+    if (-not $root) { return $false }
+    return ((Test-Path "$root\static\index.html") -and (Test-Path "$root\node_modules\selfsigned\package.json"))
+}
+
+function Test-Winget { return [bool](Get-Command winget -ErrorAction SilentlyContinue) }
+
+function Get-Status {
+    return @{ Node = Test-Node; WebView2 = Test-WebView2; Install = Test-Install; Winget = Test-Winget }
+}
+
+function Refresh-Path {
+    $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" +
+                [Environment]::GetEnvironmentVariable("Path", "User")
+}
+
+function Show-Status {
+    $st = Get-Status
+    Clear-Host
+    Write-Host "==================================================" -ForegroundColor Yellow
+    Write-Host "  multiLector Bridge - Verificacion de requisitos" -ForegroundColor Yellow
+    Write-Host "==================================================" -ForegroundColor Yellow
+    Write-Host ""
+    function Row($ok, $label, $hint) {
+        if ($ok) { Write-Host "  [  OK  ] " -ForegroundColor Green -NoNewline }
+        else     { Write-Host "  [FALTA ] " -ForegroundColor Red -NoNewline }
+        Write-Host $label -NoNewline
+        if (-not $ok -and $hint) { Write-Host "  -> $hint" -ForegroundColor DarkGray } else { Write-Host "" }
+    }
+    Row $st.Node     "Node.js 18 o superior (en el PATH)"
+    Row $st.WebView2 "Microsoft Edge WebView2 Runtime"
+    Row $st.Install  "Instalacion completa (server/ static/ node_modules/)"
+    Write-Host ""
+    if ($st.Winget) { Write-Host "  [  OK  ] winget (para instalar desde aqui)" -ForegroundColor Green }
+    else            { Write-Host "  [  --   ] winget no disponible (opcion 3 lo instala)" -ForegroundColor DarkYellow }
+    Write-Host ""
+}
+
+function Install-WithWinget($id, $name) {
+    if (-not (Test-Winget)) {
+        Write-Host ""
+        Write-Host "  winget no esta disponible. Usa la opcion 3 primero." -ForegroundColor Red
+        Read-Host "  Pulsa Enter para continuar" | Out-Null
+        return
+    }
+    Write-Host ""
+    Write-Host "  Instalando $name ..." -ForegroundColor Cyan
+    winget install --id $id --source winget -e --silent --accept-package-agreements --accept-source-agreements
+    Write-Host ""
+    Write-Host "  winget termino con codigo $LASTEXITCODE" -ForegroundColor Cyan
+    Refresh-Path
+    Read-Host "  Pulsa Enter para continuar" | Out-Null
+}
+
+function Install-WingetModule {
+    Write-Host ""
+    if (-not (([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))) {
+        Write-Host "  Requiere PowerShell como Administrador." -ForegroundColor Red
+        Write-Host "  Ejecuta en una consola admin:" -ForegroundColor Yellow
+        Write-Host "    Install-PackageProvider -Name NuGet -Force" -ForegroundColor White
+        Write-Host "    Install-Module Microsoft.WinGet.Client -Force -Repository PSGallery" -ForegroundColor White
+        Write-Host "    Repair-WinGetPackageManager -AllUsers" -ForegroundColor White
+    } else {
+        Write-Host "  Instalando el modulo de WinGet (puede tardar) ..." -ForegroundColor Cyan
+        Install-PackageProvider -Name NuGet -Force | Out-Null
+        Install-Module -Name Microsoft.WinGet.Client -Force -Repository PSGallery | Out-Null
+        Repair-WinGetPackageManager -AllUsers
+        Write-Host "  Listo." -ForegroundColor Green
+    }
+    Read-Host "  Pulsa Enter para continuar" | Out-Null
+}
+
+function Show-FixedVersionGuide {
+    Clear-Host
+    Write-Host "==================================================" -ForegroundColor Yellow
+    Write-Host "  WebView2 Fixed Version (para equipos sin red)" -ForegroundColor Yellow
+    Write-Host "==================================================" -ForegroundColor Yellow
+    Write-Host @"
+
+  1. Descarga el .cab desde la pagina oficial de Microsoft Edge
+     WebView2 Developer -> seccion "Fixed Version"
+     (ej. version 158.0.4370.61, arquitectura x64).
+
+  2. PowerShell COMO ADMINISTRADOR, en la carpeta del .cab:
+
+     New-Item -ItemType Directory -Path "C:\WebView2Global" -Force | Out-Null
+     `$cabFile = Get-ChildItem -Filter "Microsoft.WebView2.FixedVersionRuntime*.cab" | Select-Object -First 1
+     expand `$cabFile.FullName -F:* "C:\WebView2Global"
+     `$ruta = (Get-ChildItem "C:\WebView2Global" -Filter "msedgewebview2.exe" -Recurse | Select-Object -First 1).DirectoryName
+     [Environment]::SetEnvironmentVariable("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER", `$ruta, "Machine")
+
+  3. Verifica antes de abrir el Bridge:
+
+     [Environment]::GetEnvironmentVariable("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER", "Machine")
+
+  El script detecta cualquier Microsoft.WebView2.FixedVersionRuntime*.cab,
+  asi que sirve para cualquier version futura.
+
+"@ -ForegroundColor White
+    Read-Host "  Pulsa Enter para volver" | Out-Null
+}
+
+# ---------- Modo silencioso (arranque del Bridge) ----------
+if ($Check) {
+    $st = Get-Status
+    if ($st.Node -and $st.WebView2 -and $st.Install) { exit 0 }
+    exit 1
+}
+
+# ---------- TUI interactivo ----------
+while ($true) {
+    Show-Status
+    $st = Get-Status
+    if ($st.Node -and $st.WebView2 -and $st.Install) {
+        Write-Host "  Todo listo: el Bridge arrancara normalmente." -ForegroundColor Green
+        Write-Host ""
+        Read-Host "  Pulsa Enter para salir" | Out-Null
+        exit 0
+    }
+    Write-Host "  Menu:" -ForegroundColor Yellow
+    Write-Host "    1) Instalar Node.js LTS (winget)"
+    Write-Host "    2) Instalar Microsoft Edge WebView2 Runtime (winget)"
+    Write-Host "    3) Instalar/repairar winget (PowerShell)"
+    Write-Host "    4) Re-verificar"
+    Write-Host "    5) Guia WebView2 Fixed Version (sin red)"
+    Write-Host "    0) Salir"
+    Write-Host ""
+    $opt = Read-Host "  Opcion"
+    switch ($opt) {
+        "1" { Install-WithWinget "OpenJS.NodeJS.LTS" "Node.js LTS" }
+        "2" { Install-WithWinget "Microsoft.EdgeWebView2Runtime" "WebView2 Runtime" }
+        "3" { Install-WingetModule }
+        "4" { }
+        "5" { Show-FixedVersionGuide }
+        "0" {
+            Clear-Host
+            Write-Host "Faltan requisitos: el Bridge no podra iniciar el puente." -ForegroundColor Red
+            Write-Host "Vuelve a abrir multiLector Bridge cuando termines de instalarlos." -ForegroundColor Yellow
+            Read-Host "Pulsa Enter para salir" | Out-Null
+            exit 1
+        }
+    }
+}

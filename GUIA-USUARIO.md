@@ -1,6 +1,6 @@
 # multiLector
 
-Guia de usuario - version 1.8.2
+Guia de usuario - version 1.9.0
 
 ## 1. Que hace
 
@@ -18,13 +18,16 @@ puente**. Muestra la URL y un codigo QR para abrir la app desde el celular.
   bandeja** y **Salir**. El boton **X** de la barra de titulo tambien minimiza a bandeja: el puente
   sigue corriendo hasta que elijas Salir.
 - Requisitos: Windows 10/11, Node.js 18 o superior y Microsoft Edge WebView2 Runtime (Windows 11 ya lo trae; para instalarlo: `winget install --id Microsoft.EdgeWebView2Runtime --source winget -e --silent --accept-package-agreements --accept-source-agreements`). No hace falta clonar el repo: el instalador trae todo lo necesario.
+- Si al abrir el Bridge falta algun requisito, aparece una consola que comprueba todo y permite instalar Node.js o WebView2 desde esa misma ventana; cuando esta todo en verde, el Bridge arranca normalmente. Si todo esta bien, no se abre ninguna consola.
 
 ### Opcion B: manual
 
+```
 git clone https://github.com/jzgapps/multiLector.git
 cd multiLector
 npm install
 node server/local-bridge.js
+```
 
 La consola muestra las direcciones, por ejemplo https://192.168.1.29:8443. Requiere Node.js 18 o
 superior. El parametro --cooldown cambia la espera entre lecturas (ms).
