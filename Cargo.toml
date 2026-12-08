@@ -1,0 +1,12 @@
+[package]
+name = "multilector"
+version = "1.0.0"
+edition = "2021"
+description = "Lector de codigos de barras por camara que envia los datos por TCP"
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["fs"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

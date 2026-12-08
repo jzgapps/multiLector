@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12151A">
+  <title>multiLector · Lector de codigos y báscula</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon-32.png" sizes="32x32">
+  <link rel="icon" href="icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.svg" alt="" width="34" height="34">
+      <span class="brand-name">multi<em>Lector</em></span>
+    </div>
+    <button id="btn-config" class="icon-btn" aria-label="Configurar conexion TCP" title="Configurar conexion TCP">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </header>
+
+  <main class="console">
+    <section class="conn" aria-live="polite">
+      <span class="conn-dot" id="conn-dot"></span>
+      <span class="conn-label" id="conn-label">Sin configurar</span>
+    </section>
+
+    <button id="btn-read" class="big-btn primary">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8" stroke-width="2.2"/></svg>
+      <span class="big-btn-text">Leer<em class="big-btn-sub">Abrir camara y escanear</em></span>
+    </button>
+
+    <button id="btn-scale" class="big-btn secondary">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M5 6h14M7 6l-4 7a4 4 0 0 0 8 0L7 6zM17 6l-4 7a4 4 0 0 0 8 0l-4-7zM8 21h8M12 14v7"/></svg>
+      <span class="big-btn-text">Simular báscula<em class="big-btn-sub">Generar peso y enviarlo</em></span>
+    </button>
+
+    <section class="log" aria-label="Actividad reciente">
+      <h2 class="log-title">Actividad</h2>
+      <ul id="log-list" class="log-list">
+        <li class="log-empty">Todavia no se ha enviado nada.</li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- Modal configuracion -->
+  <div class="overlay" id="modal-config" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="config-title">
+      <h2 id="config-title" class="modal-title">Conexion de salida</h2>
+      <p class="modal-lead">Los codigos y pesos se envian por TCP a este destino. Se guarda solo en este dispositivo.</p>
+      <label class="field">
+        <span>IP del destino</span>
+        <input id="cfg-ip" type="text" inputmode="decimal" placeholder="192.168.1.100" autocomplete="off" autocorrect="off" spellcheck="false">
+      </label>
+      <label class="field">
+        <span>Puerto</span>
+        <input id="cfg-port" type="text" inputmode="numeric" placeholder="9100" autocomplete="off">
+      </label>
+      <p class="field-error" id="cfg-error" hidden></p>
+      <div class="modal-actions">
+        <button id="cfg-cancel" class="btn ghost" hidden>Cancelar</button>
+        <button id="cfg-save" class="btn solid">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal bascula -->
+  <div class="overlay" id="modal-scale" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="scale-title">
+      <h2 id="scale-title" class="modal-title">Simular báscula</h2>
+      <label class="field">
+        <span>Peso maximo (kg)</span>
+        <input id="scale-max" type="number" inputmode="decimal" min="0.001" step="0.001" value="1">
+      </label>
+      <div class="readout" aria-live="polite">
+        <span id="scale-value" class="readout-value">0.000</span>
+        <span class="readout-unit">kg</span>
+      </div>
+      <p class="field-error" id="scale-error" hidden></p>
+      <div class="modal-actions">
+        <button id="scale-stop" class="btn ghost">Detener</button>
+        <button id="scale-send" class="btn solid">Enviar peso</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visor de camara -->
+  <div class="reader" id="reader" hidden>
+    <video id="video" playsinline autoplay muted></video>
+    <div class="reader-frame" aria-hidden="true"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span></div>
+    <div class="reader-top">
+      <button id="reader-close" class="icon-btn on-dark" aria-label="Cerrar camara">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <button id="reader-flash" class="icon-btn on-dark" aria-label="Encender flash" title="Flash" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"/></svg>
+      </button>
+    </div>
+    <p class="reader-hint" id="reader-hint">Apunta al codigo de barras</p>
+    <div class="reader-toast" id="reader-toast" hidden></div>
+  </div>
+
+  <div class="global-toast" id="global-toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

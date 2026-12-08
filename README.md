@@ -1,0 +1,62 @@
+# multiLector
+
+Lector de codigos de barras por camara con envio por TCP. Diseñado para usarse desde dispositivos moviles (iPhone 12 Pro Max y pantallas similares) de forma totalmente responsive.
+
+Servidor en Rust (axum) que actúa de puente: el navegador envía los datos por HTTP y Rust los reenvía al destino TCP configurado (los navegadores no pueden abrir sockets TCP crudos).
+
+## Funciones
+
+1. **Leer (lector de codigos)** — Abre la camara trasera y escanea codigos de barras (Code 128, 39, 93, EAN-13, EAN-8, UPC-A, UPC-E, ITF, Codabar, QR, Data Matrix, PDF417). Cada código leído se envía por TCP con un salto de línea final (`\n`).
+2. **Flash** — Botón en pantalla para encender/apagar el flash si el dispositivo lo permite.
+3. **Simular báscula** — Configura el peso máximo (kg), genera un número aleatorio entre 0 y ese valor con 3 decimales y lo envía automáticamente por TCP con `\n`.
+4. **Configuración** — IP y puerto de destino guardados en `localStorage` del dispositivo. Si no están definidos, aparece un modal obligatorio al iniciar.
+
+## Requisitos
+
+- Navegador moderno con acceso a la cámara (Chrome, Edge, Safari en iOS 15+ recomendado para `BarcodeDetector`).
+- Permiso de cámara concedido.
+- Un destino TCP escuchando en la IP y puerto configurados.
+
+## Instalación y ejecución
+
+### Opción A: descargar binario (release)
+
+1. Ve a [Releases](https://github.com/jzgapps/multiLector/releases) y descarga el binario para tu sistema.
+2. Ejecútalo: `./multiLector` (o `multiLector.exe`).
+3. Abre el navegador en `http://localhost:8080` (o el puerto que use `PORT`).
+
+### Opción B: desde código fuente
+
+```bash
+git clone https://github.com/jzgapps/multiLector.git
+cd multiLector
+cargo run --release
+```
+
+Luego abre `http://localhost:8080`.
+
+### Variables de entorno
+
+| Variable | Valor por defecto | Descripción |
+|----------|-------------------|-------------|
+| `PORT` | `8080` | Puerto del servidor web multiLector |
+
+## Uso desde el dispositivo móvil
+
+1. Abre la URL del servidor (ej. `http://192.168.1.x:8080`).
+2. Si es la primera vez, rellena **IP del destino** y **Puerto** en el modal y guarda.
+3. Pulsa **Leer** para escanear códigos de barras con la cámara.
+4. Pulsa **Simular báscula**, indica el peso máximo y envía el peso aleatorio.
+5. Usa el botón **flash** dentro del lector si necesitas iluminación.
+
+## Envío TCP
+
+Todo lo enviado incluye un carácter de fin de línea (`\n`) al final, listo para ser leído por una báscula, balanza o sistema receptor línea a línea.
+
+## Documentación de usuario
+
+La documentación completa de uso está disponible en los [Releases](https://github.com/jzgapps/multiLector/releases) del repositorio.
+
+## Licencia
+
+MIT
