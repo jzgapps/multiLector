@@ -8,8 +8,31 @@ $ErrorActionPreference = "SilentlyContinue"
 $WebView2Id = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 
 function Test-Node {
-    if (-not (Get-Command node -ErrorAction SilentlyContinue)) { return $false }
-    $v = & node --version 2>$null
+    # Refrescar PATH por si node se instalo y la sesion no lo tiene aun
+    Refresh-Path
+
+    # 1. Intentar buscarlo en el PATH
+    $node = Get-Command node -ErrorAction SilentlyContinue
+
+    # 2. Si no esta en el PATH, buscar en rutas tipicas de instalacion
+    if (-not $node) {
+        $rutas = @(
+            "C:\Program Files\nodejs\node.exe",
+            "C:\Program Files (x86)\nodejs\node.exe",
+            "$env:LOCALAPPDATA\Programs\nodejs\node.exe",
+            "$env:USERPROFILE\AppData\Local\Programs\nodejs\node.exe"
+        )
+        foreach ($r in $rutas) {
+            if (Test-Path $r) {
+                $node = $r
+                break
+            }
+        }
+    }
+
+    if (-not $node) { return $false }
+
+    $v = & $node --version 2>$null
     if ("$v" -match '^v(\d+)') { return ([int]$Matches[1] -ge 18) }
     return $false
 }
@@ -65,13 +88,36 @@ function Show-Status {
     Write-Host "  multiLector Bridge - Verificacion de requisitos" -ForegroundColor Yellow
     Write-Host "==================================================" -ForegroundColor Yellow
     Write-Host ""
-    function Row($ok, $label, $hint) {
+    function Row($ok, $label, $extra) {
         if ($ok) { Write-Host "  [  OK  ] " -ForegroundColor Green -NoNewline }
         else     { Write-Host "  [FALTA ] " -ForegroundColor Red -NoNewline }
         Write-Host $label -NoNewline
-        if (-not $ok -and $hint) { Write-Host "  -> $hint" -ForegroundColor DarkGray } else { Write-Host "" }
+        if ($extra) { Write-Host " ($extra)" -ForegroundColor DarkGray -NoNewline }
+        Write-Host ""
     }
-    Row $st.Node     "Node.js 18 o superior (en el PATH)"
+
+    # Detalle de Node: ruta y version si se encontro
+    $nodeExtra = ""
+    if ($st.Node) {
+        $nodePath = Get-Command node -ErrorAction SilentlyContinue
+        if (-not $nodePath) {
+            $rutas = @(
+                "C:\Program Files\nodejs\node.exe",
+                "C:\Program Files (x86)\nodejs\node.exe",
+                "$env:LOCALAPPDATA\Programs\nodejs\node.exe",
+                "$env:USERPROFILE\AppData\Local\Programs\nodejs\node.exe"
+            )
+            foreach ($r in $rutas) { if (Test-Path $r) { $nodePath = $r; break } }
+        }
+        if ($nodePath) {
+            $nodeVer = & $nodePath --version 2>$null
+            $nodeExtra = "$nodePath ($nodeVer)"
+        } else {
+            $nodeExtra = "(en PATH)"
+        }
+    }
+
+    Row $st.Node     "Node.js 18 o superior"     $nodeExtra
     Row $st.WebView2 "Microsoft Edge WebView2 Runtime"
     Row $st.Install  "Instalacion completa (server/ static/ node_modules/)"
     Write-Host ""
