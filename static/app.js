@@ -16,7 +16,7 @@ const store = {
   },
 };
 
-const APP_VERSION = "1.3.6";
+const APP_VERSION = "1.3.7";
 
 /* ---------------- toasts ---------------- */
 let toastTimer;
@@ -151,6 +151,7 @@ let stream = null;
 let detector = null;
 let scanTimer = null;
 let canvasScanInterval = null;
+let zxingCanvas = null;
 let zxingReader = null;
 let lastCode = "";
 let lastCodeAt = 0;
@@ -252,10 +253,18 @@ async function startZxing() {
 
     // En iOS (Safari) decodeFromStream y decodeFromVideoElement fallan.
     // Solucion: tomar capturas del video en un canvas y usar decodeFromImage.
+    // El canvas debe estar en el DOM para que drawImage funcione en iOS.
     const canvas = document.createElement("canvas");
+    zxingCanvas = canvas;
+    canvas.style.position = "absolute";
+    canvas.style.opacity = "0";
+    canvas.style.pointerEvents = "none";
     canvas.width = videoEl.videoWidth || 640;
     canvas.height = videoEl.videoHeight || 480;
+    document.body.appendChild(canvas);
     const ctx = canvas.getContext("2d");
+
+    console.log("ZXing iniciado, canvas creado:", canvas.width, "x", canvas.height);
 
     let scanning = true;
     canvasScanInterval = setInterval(async () => {
@@ -265,11 +274,12 @@ async function startZxing() {
         const result = await zxingReader.decodeFromImage(canvas, { hints });
         if (result) {
           scanning = false;
-          clearInterval(scanInterval);
+          clearInterval(canvasScanInterval);
+          console.log("Codigo detectado:", result.getText());
           onDetected(result.getText());
         }
-      } catch {
-        // ignorar errores de frame individual, se reintenta
+      } catch (err) {
+        console.log("ZXing frame error:", err.message);
       }
     }, 500);
 
@@ -319,6 +329,10 @@ function stopReader() {
   clearInterval(canvasScanInterval);
   scanTimer = null;
   canvasScanInterval = null;
+  if (zxingCanvas && zxingCanvas.parentNode) {
+    zxingCanvas.parentNode.removeChild(zxingCanvas);
+    zxingCanvas = null;
+  }
   if (zxingReader) {
     try { zxingReader.reset(); } catch { /* ya detenido */ }
     zxingReader = null;
