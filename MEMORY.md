@@ -133,3 +133,6 @@ REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiForm
 - Versiones: app 1.8.2 (static/app.js + badge), bridge 1.2.2 (tauri.conf.json, Cargo.toml, footer).
 - TEST PASS instalado: MSI 1.2.2 instalado en Program Files (1147 archivos, 15.6 MB, sin .cert incluida); UIA boton "Iniciar puente" -> node corre ""C:\Program Files\multiLector Bridge\server\local-bridge.js"" --port 51079 --cooldown 800; HTTPS 200 sirve static/ con badge v1.8.2 y zxing (336008 bytes); POST /api/tcp -> receptor TCP recibio `TEST-INSTALADO\n` (end-to-end HTTP->TCP con \n); exe sin cadena `D:\Info Usuarios`; cert se creo en Program Files (proceso con permisos) y el fallback %USERPROFILE%\.multilector\cert existe para usuarios sin permisos.
 - Rollback: tag v1.8.1 (MSI 1.2.1).
+
+## Checkpoint 2026-12-08
+- v1.8.2 (tag en 8b4e6b0, MSI 1.2.2) confirmada ESTABLE por el usuario (prueba manual OK). Es el punto de rollback antes de los cambios: TUI de requisitos, desinstalador limpio y PDFs formateados (v1.9.0 / Bridge 1.3.0).
