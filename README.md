@@ -41,6 +41,35 @@ Luego abre `http://localhost:8080`.
 |----------|-------------------|-------------|
 | `PORT` | `8080` | Puerto del servidor web multiLector |
 
+## Despliegue en GitHub Pages
+
+El frontend estático está desplegado en GitHub Pages:
+
+**URL:** https://jzgapps.github.io/multiLector/
+
+### ⚠️ Arquitectura: frontend en Pages + backend por separado
+
+GitHub Pages solo puede servir archivos estáticos (HTML/CSS/JS). **No puede ejecutar el servidor Rust.** Por eso el despliegue en Pages tiene dos partes:
+
+1. **Frontend (en GitHub Pages):** la interfaz de usuario (lector, báscula, configuración).
+2. **Backend Rust (`/api/tcp`):** debe desplegarse por separado en cualquier plataforma que soporte Rust (Vercel, Railway, Render, Fly.io, un servidor propio, etc.). Es el endpoint que recibe el POST del navegador y reenvía los datos al destino TCP real.
+
+### Configurar la URL del backend
+
+Cuando abras la app en GitHub Pages, el modal de configuración incluye un campo opcional **"URL del servidor backend"**. Rellenalo con la URL donde desplegaste el servidor Rust (ej. `https://multilector-backend.vercel.app`). Si lo dejas vacio, la app intentara usar `/api/tcp` en el mismo dominio (solo funciona si frontend y backend estan juntos).
+
+Luego configura la **IP del destino** y **Puerto** (el equipo real que recibira los datos TCP, ej. una báscula o impresora).
+
+### Desplegar el backend Rust
+
+```bash
+git clone https://github.com/jzgapps/multiLector.git
+cd multiLector
+cargo run --release
+```
+
+El servidor escucha en `PORT` (default `8080`) y expone `POST /api/tcp`. Desplegalo en tu plataforma preferida y anota su URL para configurarla en el frontend.
+
 ## Uso desde el dispositivo móvil
 
 1. Abre la URL del servidor (ej. `http://192.168.1.x:8080`).
