@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "static/**", "use": "@vercel/static" },
+    { "src": "api/tcp.js", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/api/tcp", "methods": ["POST"], "dest": "/api/tcp.js" },
+    { "src": "/(.*)", "dest": "/static/$1" },
+    { "src": "/", "dest": "/static/index.html" }
+  ]
+}

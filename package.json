@@ -1,0 +1,15 @@
+{
+  "name": "multilector",
+  "version": "1.0.0",
+  "description": "Lector de codigos de barras por camara con envio por TCP. Diseno totalmente responsive para dispositivos moviles (iPhone 12 Pro Max y similares).",
+  "main": "generate-pdf.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "marked": "^18.4.0",
+    "pdfkit": "^0.21.0"
+  }
+}
