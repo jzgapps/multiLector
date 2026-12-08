@@ -1,6 +1,6 @@
-/* multiLector — servidor local: sirve la app por HTTPS y envia por TCP.
+/* multiLector — servidor local: sirve la app por HTTPS y envía por TCP.
    Uso: node server/local-bridge.js   (puerto HTTPS por defecto 8443)
-   Abrir desde el movil: https://<IP-de-este-equipo>:8443  (aceptar el aviso del certificado) */
+   Abrir desde el móvil: https://<IP-de-este-equipo>:8443  (aceptar el aviso del certificado) */
 
 const https = require("https");
 const http = require("http");
@@ -53,7 +53,7 @@ async function handler(req, res) {
     let body = "";
     for await (const c of req) body += c;
     let p;
-    try { p = JSON.parse(body); } catch { return json(res, 400, { error: "JSON invalido" }); }
+    try { p = JSON.parse(body); } catch { return json(res, 400, { error: "JSON inválido" }); }
     const port = Number(p.port);
     if (!p.ip || !Number.isInteger(port) || typeof p.data !== "string" || !p.data) {
       return json(res, 400, { error: "Faltan campos: ip, port, data" });
@@ -96,7 +96,7 @@ async function loadCert() {
 
 loadCert().then((creds) => {
   https.createServer(creds, handler).listen(PORT, "0.0.0.0", () => {
-    console.log("multiLector listo. Abre desde el movil (misma red) y acepta el certificado:");
+    console.log("multiLector listo. Abre desde el móvil (misma red) y acepta el certificado:");
     for (const i of Object.values(os.networkInterfaces()).flat()) {
       if (i.family === "IPv4" && !i.internal) console.log(`  https://${i.address}:${PORT}`);
     }

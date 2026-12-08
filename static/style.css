@@ -338,7 +338,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 .btn.ghost:hover { color: var(--text); border-color: var(--text-dim); }
 
-/* ---------- lector de camara ---------- */
+/* ---------- lector de cámara ---------- */
 .reader {
   position: fixed;
   inset: 0;

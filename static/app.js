@@ -16,7 +16,7 @@ const store = {
   },
 };
 
-const APP_VERSION = "1.5.1";
+const APP_VERSION = "1.7.0";
 const EOLS = { lf: "\n", crlf: "\r\n", cr: "\r" };
 
 /* ---------------- toasts ---------------- */
@@ -59,10 +59,10 @@ function refreshConn() {
 
 function setVersionLabels() {
   const el = $("cfg-version");
-  if (el) el.textContent = `Version ${APP_VERSION}`;
+  if (el) el.textContent = `Versión ${APP_VERSION}`;
 }
 
-/* ---------------- envio TCP via servidor puente / API ---------------- */
+/* ---------------- envío TCP vía servidor puente / API ---------------- */
 async function sendTcp(data) {
   const cfg = store.cfg;
   if (!cfg) {
@@ -82,12 +82,14 @@ async function sendTcp(data) {
   return cfg;
 }
 
-/* ---------------- modal configuracion ---------------- */
+/* ---------------- modal configuración ---------------- */
 const cfgInitial = !store.cfg;
 
 function openConfig(firstRun) {
   const cfg = store.cfg;
-  $("cfg-ip").value = cfg ? cfg.ip : "";
+  // IP por defecto: la de la URL (la IP local del puente) si no hay config guardada
+  const defaultIp = validIp(location.hostname) ? location.hostname : "";
+  $("cfg-ip").value = cfg ? cfg.ip : defaultIp;
   $("cfg-port").value = cfg ? String(cfg.port) : "";
   $("cfg-eol").value = (cfg && cfg.eol) || "lf";
   $("cfg-error").hidden = true;
@@ -121,7 +123,7 @@ $("cfg-reset").addEventListener("click", () => {
   localStorage.removeItem("multilector.cfg");
   localStorage.removeItem("multilector.apiUrl");
   $("modal-config").hidden = true;
-  toast("Configuracion reseteada. Configura nuevamente.", "ok");
+  toast("Configuración reseteada. Configura nuevamente.", "ok");
   setTimeout(() => openConfig(true), 500);
 });
 
@@ -130,12 +132,12 @@ $("cfg-save").addEventListener("click", () => {
   const port = Number($("cfg-port").value.trim());
   const err = $("cfg-error");
   if (!validIp(ip)) {
-    err.textContent = "Escribe una IP valida, por ejemplo 192.168.1.100";
+    err.textContent = "Escribe una IP válida, por ejemplo 192.168.1.100";
     err.hidden = false;
     return;
   }
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    err.textContent = "El puerto debe ser un numero entre 1 y 65535";
+    err.textContent = "El puerto debe ser un número entre 1 y 65535";
     err.hidden = false;
     return;
   }
@@ -143,10 +145,10 @@ $("cfg-save").addEventListener("click", () => {
   err.hidden = true;
   $("modal-config").hidden = true;
   refreshConn();
-  toast("Conexion guardada", "ok");
+  toast("Conexión guardada", "ok");
 });
 
-/* ---------------- camara / lectura ---------------- */
+/* ---------------- cámara / lectura ---------------- */
 const readerEl = $("reader");
 const videoEl = $("video");
 const stillEl = $("reader-still");
@@ -226,7 +228,7 @@ async function startReader() {
   stillEl.hidden = true;
   busy = false;
   $("reader-toast").hidden = true;
-  $("reader-hint").textContent = "Solicitando permiso de camara…";
+  $("reader-hint").textContent = "Solicitando permiso de cámara…";
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
@@ -235,9 +237,9 @@ async function startReader() {
   } catch (e) {
     stopReader();
     if (e.name === "NotAllowedError") {
-      toast("Permiso de camara denegado. Activalo en los ajustes del sitio.", "err");
+      toast("Permiso de cámara denegado. Actívalo en los ajustes del sitio.", "err");
     } else {
-      toast(`No se pudo abrir la camara: ${e.message}`, "err");
+      toast(`No se pudo abrir la cámara: ${e.message}`, "err");
     }
     return;
   }
@@ -263,7 +265,7 @@ async function startReader() {
     } catch { detector = null; }
   }
   try { await loadZxing(); } catch (e) { console.error(e); }
-  $("reader-hint").textContent = "Apunta al codigo (o pulsa Capturar)";
+  $("reader-hint").textContent = "Apunta al código (o pulsa Capturar)";
 
   scanTimer = setInterval(async () => {
     if (busy || videoEl.readyState < 2) return;
@@ -337,7 +339,7 @@ $("reader-capture").addEventListener("click", async () => {
   if (!stream || busy) return;
   const frame = grabFrame();
   if (!frame) {
-    toast("La camara aun no esta lista", "err");
+    toast("La cámara aún no está lista", "err");
     return;
   }
   busy = true;
@@ -351,7 +353,7 @@ $("reader-capture").addEventListener("click", async () => {
     if (code) {
       await onDetected(code, true);
     } else {
-      $("reader-toast").textContent = "No se detecto ningun codigo. Intenta de nuevo.";
+      $("reader-toast").textContent = "No se detectó ningún código. Intenta de nuevo.";
       $("reader-toast").className = "reader-toast fail";
       $("reader-toast").hidden = false;
       setTimeout(() => { $("reader-toast").hidden = true; }, 2600);
@@ -362,12 +364,12 @@ $("reader-capture").addEventListener("click", async () => {
   await new Promise((r) => setTimeout(r, 1200));
   stillEl.hidden = true;
   stillEl.removeAttribute("src");
-  $("reader-hint").textContent = "Apunta al codigo (o pulsa Capturar)";
+  $("reader-hint").textContent = "Apunta al código (o pulsa Capturar)";
   btn.disabled = false;
   busy = false;
 });
 
-/* ---------------- simulador de bascula ---------------- */
+/* ---------------- simulador de báscula ---------------- */
 let scaleTimer = null;
 
 function stopScale() {
@@ -390,7 +392,7 @@ $("scale-send").addEventListener("click", async () => {
   const max = Number($("scale-max").value);
   const err = $("scale-error");
   if (!Number.isFinite(max) || max <= 0) {
-    err.textContent = "Pon un peso maximo mayor que cero";
+    err.textContent = "Pon un peso máximo mayor que cero";
     err.hidden = false;
     return;
   }
@@ -423,7 +425,7 @@ function init() {
     }
   } catch (e) {
     console.error("Error en inicializacion:", e);
-    toast("Error al iniciar la aplicacion. Refresca la pagina.", "err");
+    toast("Error al iniciar la aplicación. Refresca la página.", "err");
   }
 }
 

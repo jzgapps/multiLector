@@ -6,6 +6,10 @@ use std::process::{Command, Stdio};
 use std::sync::Mutex;
 use std::thread;
 
+use tauri::menu::{Menu, MenuBuilder, MenuItem, SubmenuBuilder};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::Manager;
+
 static CHILD_PID: Mutex<Option<u32>> = Mutex::new(None);
 
 fn kill_child() {
@@ -15,6 +19,20 @@ fn kill_child() {
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .status();
+    }
+}
+
+fn show_main(app: &tauri::AppHandle) {
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.unminimize();
+        let _ = win.show();
+        let _ = win.set_focus();
+    }
+}
+
+fn hide_main(app: &tauri::AppHandle) {
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.hide();
     }
 }
 
@@ -75,7 +93,7 @@ fn find_multilector_dir() -> Option<std::path::PathBuf> {
     if let Ok(cwd) = std::env::current_dir() {
         starts.push(cwd);
     }
-    // fallback: ruta conocida del repo en esta maquina
+    // fallback: ruta conocida del repo en esta máquina
     starts.push(std::path::PathBuf::from(
         r"D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector",
     ));
@@ -104,7 +122,7 @@ fn start_bridge() -> Result<BridgeInfo, String> {
         Some(d) => d,
         None => {
             return Err(
-                "No se encontro la carpeta multiLector (server/local-bridge.js)".to_string(),
+                "No se encontró la carpeta multiLector (server/local-bridge.js)".to_string(),
             )
         }
     };
@@ -157,10 +175,68 @@ fn stop_bridge() -> Result<(), String> {
 fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![get_config, start_bridge, stop_bridge])
+        // Botón X / Cerrar de la barra de título: minimize a la bandeja en vez de salir
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+        })
+        .setup(|app| {
+            // Menú de la barra de título: Archivo > Minimizar a bandeja / Salir
+            let minimize =
+                MenuItem::with_id(app, "minimize", "Minimizar a bandeja", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "Salir", true, None::<&str>)?;
+            let archivo = SubmenuBuilder::new(app, "Archivo")
+                .item(&minimize)
+                .item(&quit)
+                .build()?;
+            let menu = MenuBuilder::new(app).items(&[&archivo]).build()?;
+            app.set_menu(menu)?;
+            app.on_menu_event(|app, event| match event.id().0.as_str() {
+                "minimize" => hide_main(app),
+                "quit" => {
+                    kill_child();
+                    app.exit(0);
+                }
+                _ => {}
+            });
+
+            // Icono en la bandeja del sistema: clic derecho > Mostrar / Salir
+            let show = MenuItem::with_id(app, "show", "Mostrar", true, None::<&str>)?;
+            let tray_quit = MenuItem::with_id(app, "tray-quit", "Salir", true, None::<&str>)?;
+            let tray_menu = Menu::with_items(app, &[&show, &tray_quit])?;
+            TrayIconBuilder::with_id("main")
+                .icon(app.default_window_icon().unwrap().clone())
+                .tooltip("multiLector Bridge")
+                .menu(&tray_menu)
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| match event.id().as_ref() {
+                    "show" => show_main(app),
+                    "tray-quit" => {
+                        kill_child();
+                        app.exit(0);
+                    }
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        show_main(tray.app_handle());
+                    }
+                })
+                .build(app)?;
+
+            Ok(())
+        })
         .build(tauri::generate_context!())
-        .expect("error al ejecutar la aplicacion")
+        .expect("error al ejecutar la aplicación")
         .run(|_app, event| {
-            // Tauri puede salir sin volver de run(): matar node aqui igual
+            // Tauri puede salir sin volver de run(): matar node aquí igual
             if let tauri::RunEvent::Exit = event {
                 kill_child();
             }

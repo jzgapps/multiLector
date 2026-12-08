@@ -73,7 +73,7 @@ function renderQR(url) {
       return;
     } catch { /* version muy chica para la URL */ }
   }
-  qrContainer.textContent = "No se pudo generar el cÃ³digo QR";
+  qrContainer.textContent = "No se pudo generar el código QR";
 }
 
 btnStart.addEventListener("click", startBridge);

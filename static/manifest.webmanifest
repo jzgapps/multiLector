@@ -1,7 +1,7 @@
 {
   "name": "multiLector",
   "short_name": "multiLector",
-  "description": "Lee codigos de barras con la camara y envia los datos por TCP",
+  "description": "Lee códigos de barras con la cámara y envía los datos por TCP",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
