@@ -16,7 +16,7 @@ const store = {
   },
 };
 
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.3.1";
 
 /* ---------------- toasts ---------------- */
 let toastTimer;
@@ -219,21 +219,35 @@ async function startZxing() {
     if (!window.ZXing) {
       await loadScript("https://unpkg.com/@zxing/library@0.21.3/dist/umd/index.min.js");
     }
+    if (!window.ZXing) throw new Error("ZXing no se cargo");
     zxingReader = new ZXing.BrowserMultiFormatReader();
-    const formats = [
+    const hints = new Map();
+    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
       ZXing.BarcodeFormat.CODE_128, ZXing.BarcodeFormat.CODE_39,
-      ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8,
-      ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.UPC_E,
-      ZXing.BarcodeFormat.ITF, ZXing.BarcodeFormat.CODABAR,
-      ZXing.BarcodeFormat.QR_CODE, ZXing.BarcodeFormat.PDF_417,
-    ];
-    zxingReader.decodeFromStream(stream, videoEl, (result) => {
-      if (result) onDetected(result.getText());
-    });
+      ZXing.BarcodeFormat.CODE_93, ZXing.BarcodeFormat.EAN_13,
+      ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A,
+      ZXing.BarcodeFormat.UPC_E, ZXing.BarcodeFormat.ITF,
+      ZXing.BarcodeFormat.CODABAR, ZXing.BarcodeFormat.QR_CODE,
+      ZXing.BarcodeFormat.DATA_MATRIX, ZXing.BarcodeFormat.PDF_417,
+    ]);
+    zxingReader.decodeFromStream(
+      stream,
+      videoEl,
+      (result, error) => {
+        if (result) {
+          onDetected(result.getText());
+        } else if (error && !error.message.includes("No video device found")) {
+          console.error("ZXing error:", error);
+        }
+      },
+      { hints }
+    );
     $("reader-hint").textContent = "Apunta al codigo de barras";
   } catch (e) {
-    $("reader-hint").textContent = "Este navegador no puede decodificar codigos. Usa Chrome o actualiza el navegador.";
-    console.error(e);
+    console.error("ZXing fallo:", e);
+    $("reader-hint").textContent =
+      "No se pudo decodificar. Usa Chrome/Edge (Android/PC) o Safari (iPhone) y actualiza el navegador.";
+    toast("Lector no disponible en este navegador", "err");
   }
 }
 
