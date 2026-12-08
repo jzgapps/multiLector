@@ -60,15 +60,47 @@ Cuando abras la app en GitHub Pages, el modal de configuración incluye un campo
 
 Luego configura la **IP del destino** y **Puerto** (el equipo real que recibira los datos TCP, ej. una báscula o impresora).
 
-### Desplegar el backend Rust
+### Desplegar el backend Rust en Render
 
-```bash
-git clone https://github.com/jzgapps/multiLector.git
-cd multiLector
-cargo run --release
+Render soporta despliegue directo desde Docker. El repositorio incluye `Dockerfile` y `render.yaml`.
+
+1. Conecta tu cuenta de Render con este repositorio de GitHub.
+2. Crea un **Web Service** usando el `Dockerfile` en la raíz del proyecto.
+3. Render construirá la imagen y desplegará el backend.
+4. Anota la URL que Render te asigne (ej. `https://multilector-backend.onrender.com`).
+
+### Conectar el frontend (GitHub Pages) con el backend (Render)
+
+Cuando abras la app en GitHub Pages:
+
+1. Se abrirá el modal de configuración (si no hay IP/puerto guardados).
+2. Rellena:
+   - **URL del servidor backend**: la URL de tu backend en Render (ej. `https://multilector-backend.onrender.com`). Deja vacía solo si frontend y backend están en el mismo dominio.
+   - **IP del destino**: la IP del equipo que recibirá los datos TCP (ej. una báscula, impresora o servidor local).
+   - **Puerto**: el puerto TCP de destino (ej. `9100`).
+3. Guarda. Ahora puedes usar el lector y el simulador.
+
+### Variables de entorno del backend
+
+| Variable | Valor por defecto | Descripción |
+|----------|-------------------|-------------|
+| `PORT` | `8080` | Puerto del servidor web multiLector |
+| `RUST_LOG` | `info` | Nivel de logs de Rust |
+
+## Despliegue completo (arquitectura recomendada)
+
 ```
-
-El servidor escucha en `PORT` (default `8080`) y expone `POST /api/tcp`. Desplegalo en tu plataforma preferida y anota su URL para configurarla en el frontend.
+Usuario (iPhone)
+    |
+    v
+GitHub Pages (frontend estático, HTTPS)
+    |  POST /api/tcp  (configurado con URL del backend)
+    v
+Render (backend Rust, puente TCP)
+    |  TCP socket (ip:puerto configurados)
+    v
+Dispositivo destino (báscula, impresora, servidor)
+```
 
 ## Uso desde el dispositivo móvil
 

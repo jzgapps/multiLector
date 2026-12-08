@@ -148,7 +148,7 @@ async function startReader() {
   }
   readerEl.hidden = false;
   $("reader-toast").hidden = true;
-  $("reader-hint").textContent = "Apunta al codigo de barras";
+  $("reader-hint").textContent = "Solicitando permiso de camara…";
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } },
@@ -156,7 +156,11 @@ async function startReader() {
     });
   } catch (e) {
     stopReader();
-    toast(`No se pudo abrir la camara: ${e.message}`, "err");
+    if (e.name === "NotAllowedError") {
+      toast("Permiso de camara denegado. Activalo en los ajustes del sitio.", "err");
+    } else {
+      toast(`No se pudo abrir la camara: ${e.message}`, "err");
+    }
     return;
   }
   videoEl.srcObject = stream;
@@ -164,7 +168,11 @@ async function startReader() {
 
   const track = stream.getVideoTracks()[0];
   const caps = track.getCapabilities ? track.getCapabilities() : {};
-  $("reader-flash").hidden = !("torch" in caps);
+  const hasTorch = "torch" in caps;
+  $("reader-flash").hidden = !hasTorch;
+  if (!hasTorch) {
+    toast("Este dispositivo no permite controlar el flash desde el navegador.", "err");
+  }
 
   if ("BarcodeDetector" in window) {
     try {
