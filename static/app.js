@@ -16,7 +16,7 @@ const store = {
   },
 };
 
-const APP_VERSION = "1.3.5";
+const APP_VERSION = "1.3.6";
 
 /* ---------------- toasts ---------------- */
 let toastTimer;
@@ -226,8 +226,7 @@ async function startZxing() {
   try {
     if (!window.ZXing) {
       const cdnUrls = [
-        "https://unpkg.com/@zxing/library@0.21.3/dist/umd/index.min.js",
-        "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/dist/umd/index.min.js",
+        "/vendor/zxing.min.js",
       ];
       let loaded = false;
       for (const cdn of cdnUrls) {
