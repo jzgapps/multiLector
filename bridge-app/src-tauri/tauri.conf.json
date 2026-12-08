@@ -2,7 +2,11 @@
   "productName": "multiLector Bridge",
   "version": "1.0.0",
   "identifier": "com.jzgapps.multilector.bridge",
+  "build": {
+    "frontendDist": "../src"
+  },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
         "title": "multiLector Bridge",

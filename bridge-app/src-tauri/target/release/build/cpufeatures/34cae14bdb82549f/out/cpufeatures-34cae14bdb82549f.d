@@ -1,9 +1,0 @@
-D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector\bridge-app\src-tauri\target\release\build\cpufeatures/34cae14bdb82549f\out\cpufeatures-34cae14bdb82549f.d: C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cpufeatures-0.3.1\src\lib.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cpufeatures-0.3.1\src\x86.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cpufeatures-0.3.1\src\../README.md
-
-D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector\bridge-app\src-tauri\target\release\build\cpufeatures/34cae14bdb82549f\out\libcpufeatures-34cae14bdb82549f.rlib: C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cpufeatures-0.3.1\src\lib.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cpufeatures-0.3.1\src\x86.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cpufeatures-0.3.1\src\../README.md
-
-D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector\bridge-app\src-tauri\target\release\build\cpufeatures/34cae14bdb82549f\out\libcpufeatures-34cae14bdb82549f.rmeta: C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cpufeatures-0.3.1\src\lib.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cpufeatures-0.3.1\src\x86.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cpufeatures-0.3.1\src\../README.md
-
-C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cpufeatures-0.3.1\src\lib.rs:
-C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cpufeatures-0.3.1\src\x86.rs:
-C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cpufeatures-0.3.1\src\../README.md:

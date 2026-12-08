@@ -1,9 +1,0 @@
-D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector\bridge-app\src-tauri\target\release\build\windows-version/ae82f4d60bd56625\out\windows_version-ae82f4d60bd56625.d: C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-version-0.1.7\src\lib.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-version-0.1.7\src\bindings.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-version-0.1.7\src\../readme.md
-
-D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector\bridge-app\src-tauri\target\release\build\windows-version/ae82f4d60bd56625\out\libwindows_version-ae82f4d60bd56625.rlib: C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-version-0.1.7\src\lib.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-version-0.1.7\src\bindings.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-version-0.1.7\src\../readme.md
-
-D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector\bridge-app\src-tauri\target\release\build\windows-version/ae82f4d60bd56625\out\libwindows_version-ae82f4d60bd56625.rmeta: C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-version-0.1.7\src\lib.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-version-0.1.7\src\bindings.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-version-0.1.7\src\../readme.md
-
-C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-version-0.1.7\src\lib.rs:
-C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-version-0.1.7\src\bindings.rs:
-C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-version-0.1.7\src\../readme.md:

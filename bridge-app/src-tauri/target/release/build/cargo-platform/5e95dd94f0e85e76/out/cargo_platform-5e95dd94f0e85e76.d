@@ -1,9 +1,0 @@
-D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector\bridge-app\src-tauri\target\release\build\cargo-platform/5e95dd94f0e85e76\out\cargo_platform-5e95dd94f0e85e76.d: C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cargo-platform-0.3.3\src\lib.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cargo-platform-0.3.3\src\cfg.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cargo-platform-0.3.3\src\error.rs
-
-D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector\bridge-app\src-tauri\target\release\build\cargo-platform/5e95dd94f0e85e76\out\libcargo_platform-5e95dd94f0e85e76.rlib: C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cargo-platform-0.3.3\src\lib.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cargo-platform-0.3.3\src\cfg.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cargo-platform-0.3.3\src\error.rs
-
-D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector\bridge-app\src-tauri\target\release\build\cargo-platform/5e95dd94f0e85e76\out\libcargo_platform-5e95dd94f0e85e76.rmeta: C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cargo-platform-0.3.3\src\lib.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cargo-platform-0.3.3\src\cfg.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cargo-platform-0.3.3\src\error.rs
-
-C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cargo-platform-0.3.3\src\lib.rs:
-C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cargo-platform-0.3.3\src\cfg.rs:
-C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cargo-platform-0.3.3\src\error.rs:

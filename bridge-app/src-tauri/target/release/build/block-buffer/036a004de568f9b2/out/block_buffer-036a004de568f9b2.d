@@ -1,9 +1,0 @@
-D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector\bridge-app\src-tauri\target\release\build\block-buffer/036a004de568f9b2\out\block_buffer-036a004de568f9b2.d: C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\block-buffer-0.12.2\src\lib.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\block-buffer-0.12.2\src\read.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\block-buffer-0.12.2\src\sealed.rs
-
-D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector\bridge-app\src-tauri\target\release\build\block-buffer/036a004de568f9b2\out\libblock_buffer-036a004de568f9b2.rlib: C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\block-buffer-0.12.2\src\lib.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\block-buffer-0.12.2\src\read.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\block-buffer-0.12.2\src\sealed.rs
-
-D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector\bridge-app\src-tauri\target\release\build\block-buffer/036a004de568f9b2\out\libblock_buffer-036a004de568f9b2.rmeta: C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\block-buffer-0.12.2\src\lib.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\block-buffer-0.12.2\src\read.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\block-buffer-0.12.2\src\sealed.rs
-
-C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\block-buffer-0.12.2\src\lib.rs:
-C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\block-buffer-0.12.2\src\read.rs:
-C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\block-buffer-0.12.2\src\sealed.rs:

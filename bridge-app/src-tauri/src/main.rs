@@ -1,8 +1,22 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::net::{TcpListener, UdpSocket};
+use std::os::windows::process::CommandExt;
 use std::process::{Command, Stdio};
+use std::sync::Mutex;
 use std::thread;
+
+static CHILD_PID: Mutex<Option<u32>> = Mutex::new(None);
+
+fn kill_child() {
+    if let Some(pid) = CHILD_PID.lock().ok().and_then(|mut g| g.take()) {
+        let _ = Command::new("taskkill")
+            .args(["/PID", &pid.to_string(), "/T", "/F"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+}
 
 #[derive(Clone, serde::Serialize)]
 struct BridgeInfo {
@@ -50,33 +64,51 @@ fn get_config() -> BridgeInfo {
     }
 }
 
+// Busca la carpeta del repo multiLector subiendo desde el exe y desde el cwd
+fn find_multilector_dir() -> Option<std::path::PathBuf> {
+    let mut starts = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(p) = exe.parent() {
+            starts.push(p.to_path_buf());
+        }
+    }
+    if let Ok(cwd) = std::env::current_dir() {
+        starts.push(cwd);
+    }
+    // fallback: ruta conocida del repo en esta maquina
+    starts.push(std::path::PathBuf::from(
+        r"D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector",
+    ));
+
+    for start in starts {
+        let mut dir = start;
+        for _ in 0..8 {
+            if dir.join("server").join("local-bridge.js").exists() {
+                return Some(dir);
+            }
+            if !dir.pop() {
+                break;
+            }
+        }
+    }
+    None
+}
+
 #[tauri::command]
 fn start_bridge() -> Result<BridgeInfo, String> {
+    kill_child();
     let ip = get_primary_ip();
     let port = find_free_port();
 
-    let exe_dir = match std::env::current_exe() {
-        Ok(p) => p,
-        Err(_) => return Err("No se pudo obtener la ruta del ejecutable".to_string()),
+    let multilector_dir = match find_multilector_dir() {
+        Some(d) => d,
+        None => {
+            return Err(
+                "No se encontro la carpeta multiLector (server/local-bridge.js)".to_string(),
+            )
+        }
     };
-    let exe_dir = match exe_dir.parent() {
-        Some(p) => p.to_path_buf(),
-        None => return Err("No se pudo obtener el directorio padre".to_string()),
-    };
-    let bridge_app_dir = match exe_dir.parent() {
-        Some(p) => p.to_path_buf(),
-        None => return Err("No se pudo obtener el directorio bridge-app".to_string()),
-    };
-    let multilector_dir = match bridge_app_dir.parent() {
-        Some(p) => p.to_path_buf(),
-        None => return Err("No se pudo obtener el directorio multiLector".to_string()),
-    };
-
     let bridge_script = multilector_dir.join("server").join("local-bridge.js");
-
-    if !bridge_script.exists() {
-        return Err(format!("No se encontro el puente: {:?}", bridge_script));
-    }
 
     let mut child = match Command::new("node")
         .args(&[
@@ -87,6 +119,7 @@ fn start_bridge() -> Result<BridgeInfo, String> {
             "0.0.0.0",
         ])
         .current_dir(&multilector_dir)
+        .creation_flags(0x08000000) // CREATE_NO_WINDOW: sin consola negra de node
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
@@ -94,6 +127,9 @@ fn start_bridge() -> Result<BridgeInfo, String> {
         Ok(c) => c,
         Err(e) => return Err(format!("No se pudo iniciar el puente: {}", e)),
     };
+    if let Ok(mut g) = CHILD_PID.lock() {
+        *g = Some(child.id());
+    }
 
     let _ = thread::spawn(move || {
         if let Some(mut stdout) = child.stdout.take() {
@@ -114,12 +150,20 @@ fn start_bridge() -> Result<BridgeInfo, String> {
 
 #[tauri::command]
 fn stop_bridge() -> Result<(), String> {
+    kill_child();
     Ok(())
 }
 
 fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![get_config, start_bridge, stop_bridge])
-        .run(tauri::generate_context!())
-        .expect("error al ejecutar la aplicacion");
+        .build(tauri::generate_context!())
+        .expect("error al ejecutar la aplicacion")
+        .run(|_app, event| {
+            // Tauri puede salir sin volver de run(): matar node aqui igual
+            if let tauri::RunEvent::Exit = event {
+                kill_child();
+            }
+        });
+    kill_child();
 }

@@ -22,10 +22,10 @@ async function fetchConfig() {
 }
 
 async function invoke(cmd, args = {}) {
-  // Tauri 2 invoke via window.__TAURI__
-  const { invoke } = window.__TAURI__ || {};
-  if (!invoke) throw new Error("Tauri no disponible");
-  return await invoke(cmd, args);
+  // Tauri 2: window.__TAURI__.core.invoke (withGlobalTauri: true)
+  const inv = window.__TAURI__?.core?.invoke || window.__TAURI_INTERNALS__?.invoke;
+  if (!inv) throw new Error("Tauri no disponible");
+  return await inv(cmd, args);
 }
 
 async function startBridge() {
@@ -63,13 +63,17 @@ async function stopBridge() {
 
 function renderQR(url) {
   qrContainer.innerHTML = "";
-  QRCode.toCanvas(url, { width: 220, margin: 2, color: { dark: "#000000", light: "#FFFFFFFF" } }, (err, canvas) => {
-    if (err) {
-      qrContainer.textContent = "No se pudo generar el cÃ³digo QR";
+  // qrcode-generator: probar versiones hasta que quepa la URL
+  for (let t = 1; t <= 10; t++) {
+    try {
+      const qr = qrcode(t, "M");
+      qr.addData(url);
+      qr.make();
+      qrContainer.innerHTML = qr.createImgTag(5, 4);
       return;
-    }
-    qrContainer.appendChild(canvas);
-  });
+    } catch { /* version muy chica para la URL */ }
+  }
+  qrContainer.textContent = "No se pudo generar el cÃ³digo QR";
 }
 
 btnStart.addEventListener("click", startBridge);
