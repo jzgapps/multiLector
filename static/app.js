@@ -14,6 +14,14 @@ const store = {
   set cfg(v) {
     localStorage.setItem("multilector.cfg", JSON.stringify(v));
   },
+  get apiUrl() {
+    try {
+      return localStorage.getItem("multilector.apiUrl") || "";
+    } catch { return ""; }
+  },
+  set apiUrl(v) {
+    localStorage.setItem("multilector.apiUrl", v || "");
+  },
 };
 
 /* ---------------- toasts ---------------- */
@@ -50,7 +58,8 @@ async function sendTcp(data) {
     openConfig(false);
     throw new Error("Falta configurar IP y puerto");
   }
-  const res = await fetch("/api/tcp", {
+  const base = store.apiUrl ? store.apiUrl.replace(/\/$/, "") : "";
+  const res = await fetch(`${base}/api/tcp`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ip: cfg.ip, port: cfg.port, data }),
@@ -81,6 +90,7 @@ function openConfig(firstRun) {
   const cfg = store.cfg;
   $("cfg-ip").value = cfg ? cfg.ip : "";
   $("cfg-port").value = cfg ? String(cfg.port) : "";
+  $("cfg-api-url").value = store.apiUrl || "";
   $("cfg-error").hidden = true;
   $("cfg-cancel").hidden = firstRun;
   $("modal-config").hidden = false;
@@ -100,6 +110,7 @@ $("cfg-cancel").addEventListener("click", () => {
 $("cfg-save").addEventListener("click", () => {
   const ip = $("cfg-ip").value.trim();
   const port = Number($("cfg-port").value.trim());
+  const apiUrl = $("cfg-api-url").value.trim();
   const err = $("cfg-error");
   if (!validIp(ip)) {
     err.textContent = "Escribe una IP valida, por ejemplo 192.168.1.100";
@@ -112,6 +123,7 @@ $("cfg-save").addEventListener("click", () => {
     return;
   }
   store.cfg = { ip, port };
+  store.apiUrl = apiUrl;
   err.hidden = true;
   $("modal-config").hidden = true;
   refreshConn();

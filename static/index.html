@@ -62,6 +62,11 @@
         <span>Puerto</span>
         <input id="cfg-port" type="text" inputmode="numeric" placeholder="9100" autocomplete="off">
       </label>
+      <label class="field">
+        <span>URL del servidor backend (opcional)</span>
+        <input id="cfg-api-url" type="url" placeholder="https://tu-servidor.com" autocomplete="off" spellcheck="false">
+        <span class="field-hint">Solo si el frontend y el servidor Rust estan en dominios distintos (ej. GitHub Pages + backend aparte). Deja vacio si estan en el mismo sitio.</span>
+      </label>
       <p class="field-error" id="cfg-error" hidden></p>
       <div class="modal-actions">
         <button id="cfg-cancel" class="btn ghost" hidden>Cancelar</button>

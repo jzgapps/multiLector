@@ -279,6 +279,14 @@ button { font-family: inherit; cursor: pointer; }
 }
 .field input:focus { border-color: var(--amber-deep); }
 
+.field-hint {
+  margin-top: 4px;
+  font-size: .75rem;
+  color: var(--text-dim);
+  font-style: italic;
+  display: block;
+}
+
 .field-error {
   margin: -4px 0 12px;
   color: var(--red);
