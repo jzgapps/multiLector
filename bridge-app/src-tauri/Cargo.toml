@@ -1,0 +1,15 @@
+[package]
+name = "bridge-app"
+version = "1.0.0"
+edition = "2021"
+description = "Puente local multiLector - servidor TCP para lectura de codigos de barras"
+
+[dependencies]
+tauri = { version = "2.13.0", features = [] }
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+opt-level = 3
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }

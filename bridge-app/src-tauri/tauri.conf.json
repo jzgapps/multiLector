@@ -1,0 +1,22 @@
+{
+  "productName": "multiLector Bridge",
+  "version": "1.0.0",
+  "identifier": "com.jzgapps.multilector.bridge",
+  "app": {
+    "windows": [
+      {
+        "title": "multiLector Bridge",
+        "width": 500,
+        "height": 650,
+        "resizable": false
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "targets": "msi",
+    "icon": [
+      "icons/icon.ico"
+    ]
+  }
+}

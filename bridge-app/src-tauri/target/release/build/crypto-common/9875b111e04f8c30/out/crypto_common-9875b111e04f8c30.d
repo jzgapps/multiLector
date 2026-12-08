@@ -1,0 +1,9 @@
+D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector\bridge-app\src-tauri\target\release\build\crypto-common/9875b111e04f8c30\out\crypto_common-9875b111e04f8c30.d: C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\crypto-common-0.2.2\src\lib.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\crypto-common-0.2.2\src\hazmat.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\crypto-common-0.2.2\src\../README.md
+
+D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector\bridge-app\src-tauri\target\release\build\crypto-common/9875b111e04f8c30\out\libcrypto_common-9875b111e04f8c30.rlib: C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\crypto-common-0.2.2\src\lib.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\crypto-common-0.2.2\src\hazmat.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\crypto-common-0.2.2\src\../README.md
+
+D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector\bridge-app\src-tauri\target\release\build\crypto-common/9875b111e04f8c30\out\libcrypto_common-9875b111e04f8c30.rmeta: C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\crypto-common-0.2.2\src\lib.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\crypto-common-0.2.2\src\hazmat.rs C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\crypto-common-0.2.2\src\../README.md
+
+C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\crypto-common-0.2.2\src\lib.rs:
+C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\crypto-common-0.2.2\src\hazmat.rs:
+C:\Users\Formacion\ SENA\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\crypto-common-0.2.2\src\../README.md:

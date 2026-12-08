@@ -10,7 +10,13 @@ const os = require("os");
 const path = require("path");
 const selfsigned = require("selfsigned");
 
-const PORT = Number(process.env.PORT) || 8443;
+const args = process.argv.slice(2);
+let PORT = Number(process.env.PORT) || 8443;
+let HOST = "0.0.0.0";
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === "--port" && args[i + 1]) PORT = Number(args[i + 1]);
+  if (args[i] === "--host" && args[i + 1]) HOST = args[i + 1];
+}
 const STATIC_DIR = path.join(__dirname, "..", "static");
 const CERT_DIR = path.join(__dirname, ".cert");
 const MIME = {
