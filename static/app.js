@@ -16,7 +16,7 @@ const store = {
   },
 };
 
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.4.1";
 
 /* ---------------- toasts ---------------- */
 let toastTimer;
@@ -147,13 +147,73 @@ $("cfg-save").addEventListener("click", () => {
 /* ---------------- camara / lectura ---------------- */
 const readerEl = $("reader");
 const videoEl = $("video");
+const stillEl = $("reader-still");
 let stream = null;
 let detector = null;
 let scanTimer = null;
-let zxingReader = null;
+let zxingMulti = null;
 let lastCode = "";
 let lastCodeAt = 0;
 let flashOn = false;
+let busy = false;
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error("no se pudo cargar " + src));
+    document.head.appendChild(s);
+  });
+}
+
+async function loadZxing() {
+  if (!window.ZXing) await loadScript("vendor/zxing.min.js");
+  if (!window.ZXing) throw new Error("ZXing no disponible");
+}
+
+function getZxing() {
+  if (zxingMulti) return zxingMulti;
+  const F = ZXing.BarcodeFormat;
+  const hints = new Map();
+  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+    F.CODE_128, F.CODE_39, F.CODE_93, F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E,
+    F.ITF, F.CODABAR, F.QR_CODE, F.DATA_MATRIX, F.PDF_417,
+  ]);
+  hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+  zxingMulti = new ZXing.MultiFormatReader();
+  zxingMulti.setHints(hints);
+  return zxingMulti;
+}
+
+function grabFrame() {
+  const w = videoEl.videoWidth;
+  const h = videoEl.videoHeight;
+  if (!w || !h) return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext("2d").drawImage(videoEl, 0, 0, w, h);
+  return canvas;
+}
+
+async function decodeCanvas(canvas) {
+  if (detector) {
+    try {
+      const r = await detector.detect(canvas);
+      if (r.length) return r[0].rawValue;
+    } catch { /* se prueba con ZXing */ }
+  }
+  await loadZxing();
+  const bitmap = new ZXing.BinaryBitmap(
+    new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(canvas))
+  );
+  try {
+    return getZxing().decode(bitmap).getText();
+  } catch {
+    return null; // NotFoundException: no hay codigo en este cuadro
+  }
+}
 
 async function startReader() {
   if (!store.cfg) {
@@ -161,6 +221,8 @@ async function startReader() {
     return;
   }
   readerEl.hidden = false;
+  stillEl.hidden = true;
+  busy = false;
   $("reader-toast").hidden = true;
   $("reader-hint").textContent = "Solicitando permiso de camara…";
   try {
@@ -178,98 +240,46 @@ async function startReader() {
     return;
   }
   videoEl.srcObject = stream;
-  try { await videoEl.play(); } catch { /* iOS puede bloquear autoplay sin interaccion */ }
+  try { await videoEl.play(); } catch { /* iOS puede bloquear autoplay */ }
 
   const track = stream.getVideoTracks()[0];
   const caps = track.getCapabilities ? track.getCapabilities() : {};
-  const hasTorch = "torch" in caps;
-  $("reader-flash").hidden = !hasTorch;
-  if (!hasTorch) {
-    toast("Este dispositivo no permite controlar el flash desde el navegador.", "err");
-  }
+  $("reader-flash").hidden = !("torch" in caps);
 
-  // Esperar a que el video tenga datos antes de iniciar el lector
   await new Promise((resolve) => {
     if (videoEl.readyState >= 2) return resolve();
     videoEl.addEventListener("loadeddata", () => resolve(), { once: true });
-    setTimeout(() => resolve(), 3000);
+    setTimeout(resolve, 3000);
   });
 
   if ("BarcodeDetector" in window) {
     try {
       detector = new BarcodeDetector({
-        formats: [
-          "code_128", "code_39", "code_93", "ean_13", "ean_8", "upc_a", "upc_e",
-          "itf", "codabar", "qr_code", "data_matrix", "pdf417",
-        ],
+        formats: ["code_128", "code_39", "code_93", "ean_13", "ean_8", "upc_a", "upc_e",
+          "itf", "codabar", "qr_code", "data_matrix", "pdf417"],
       });
-      pollNative();
-      return;
     } catch { detector = null; }
   }
-  await startZxing();
-}
+  try { await loadZxing(); } catch (e) { console.error(e); }
+  $("reader-hint").textContent = "Apunta al codigo (o pulsa Capturar)";
 
-function pollNative() {
   scanTimer = setInterval(async () => {
-    if (!detector || videoEl.readyState < 2) return;
+    if (busy || videoEl.readyState < 2) return;
+    const frame = grabFrame();
+    if (!frame) return;
+    busy = true;
     try {
-      const codes = await detector.detect(videoEl);
-      if (codes.length) onDetected(codes[0].rawValue);
-    } catch { /* frame no analizable, se reintenta */ }
-  }, 300);
-}
-
-async function startZxing() {
-  $("reader-hint").textContent = "Cargando lector…";
-  try {
-    if (!window.ZXing) {
-      const cdnUrls = [
-        "/vendor/zxing.min.js",
-      ];
-      let loaded = false;
-      for (const cdn of cdnUrls) {
-        try {
-          await loadScript(cdn);
-          if (window.ZXing) { loaded = true; break; }
-        } catch { /* probar siguiente CDN */ }
-      }
-      if (!loaded) throw new Error("ZXing no se cargo desde ningun CDN");
+      const code = await decodeCanvas(frame);
+      if (code) await onDetected(code);
+    } finally {
+      busy = false;
     }
-    if (!window.ZXing) throw new Error("ZXing no disponible");
-
-    zxingReader = new ZXing.BrowserMultiFormatReader();
-    const hints = new Map();
-    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
-      ZXing.BarcodeFormat.CODE_128, ZXing.BarcodeFormat.CODE_39,
-      ZXing.BarcodeFormat.CODE_93, ZXing.BarcodeFormat.EAN_13,
-      ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A,
-      ZXing.BarcodeFormat.UPC_E, ZXing.BarcodeFormat.ITF,
-      ZXing.BarcodeFormat.CODABAR, ZXing.BarcodeFormat.QR_CODE,
-      ZXing.BarcodeFormat.DATA_MATRIX, ZXing.BarcodeFormat.PDF_417,
-    ]);
-
-    $("reader-hint").textContent = "Apunta al codigo y pulsa Capturar";
-  } catch (e) {
-    console.error("ZXing fallo:", e);
-    $("reader-hint").textContent = "Lector no disponible: " + (e?.message || "error desconocido");
-    toast("Lector no disponible en este navegador", "err");
-  }
+  }, 350);
 }
 
-function loadScript(src) {
-  return new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = src;
-    s.onload = resolve;
-    s.onerror = () => reject(new Error("no se pudo cargar el lector"));
-    document.head.appendChild(s);
-  });
-}
-
-async function onDetected(code) {
+async function onDetected(code, force = false) {
   const now = Date.now();
-  if (!code || (code === lastCode && now - lastCodeAt < 2500)) return;
+  if (!code || (!force && code === lastCode && now - lastCodeAt < 2500)) return;
   lastCode = code;
   lastCodeAt = now;
 
@@ -293,16 +303,14 @@ async function onDetected(code) {
 function stopReader() {
   clearInterval(scanTimer);
   scanTimer = null;
-  if (zxingReader) {
-    try { zxingReader.reset(); } catch { /* ya detenido */ }
-    zxingReader = null;
-  }
   detector = null;
+  busy = false;
   if (stream) {
     stream.getTracks().forEach((t) => t.stop());
     stream = null;
   }
   videoEl.srcObject = null;
+  stillEl.hidden = true;
   flashOn = false;
   readerEl.hidden = true;
 }
@@ -324,35 +332,37 @@ $("reader-flash").addEventListener("click", async () => {
 });
 
 $("reader-capture").addEventListener("click", async () => {
-  if (!stream || videoEl.readyState < 2) {
-    toast("Camara no lista", "err");
+  if (!stream || busy) return;
+  const frame = grabFrame();
+  if (!frame) {
+    toast("La camara aun no esta lista", "err");
     return;
   }
-  $("reader-hint").textContent = "Capturando…";
+  busy = true;
+  const btn = $("reader-capture");
+  btn.disabled = true;
+  stillEl.src = frame.toDataURL("image/jpeg", 0.8);
+  stillEl.hidden = false;
+  $("reader-hint").textContent = "Leyendo imagen…";
   try {
-    const canvas = document.createElement("canvas");
-    canvas.width = videoEl.videoWidth || 640;
-    canvas.height = videoEl.videoHeight || 480;
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
-
-    const result = await zxingReader.decodeFromImage(canvas, { hints });
-    if (result) {
-      const code = result.getText();
-      await sendTcp(code + "\n");
-      $("reader-hint").textContent = "Codigo detectado";
-      logLine(code, true);
-      setConn("ok", `Destino ${store.cfg.ip}:${store.cfg.port}`);
-      toast(`Enviado: ${code}`, "ok");
+    const code = await decodeCanvas(frame);
+    if (code) {
+      await onDetected(code, true);
     } else {
-      $("reader-hint").textContent = "No se detecto codigo";
-      toast("No se detecto codigo de barras", "err");
+      $("reader-toast").textContent = "No se detecto ningun codigo. Intenta de nuevo.";
+      $("reader-toast").className = "reader-toast fail";
+      $("reader-toast").hidden = false;
+      setTimeout(() => { $("reader-toast").hidden = true; }, 2600);
     }
   } catch (e) {
-    console.error("Captura fallo:", e);
-    $("reader-hint").textContent = "Error al capturar";
-    toast("Error al capturar imagen", "err");
+    toast(`Error al leer la imagen: ${e.message}`, "err");
   }
+  await new Promise((r) => setTimeout(r, 1200));
+  stillEl.hidden = true;
+  stillEl.removeAttribute("src");
+  $("reader-hint").textContent = "Apunta al codigo (o pulsa Capturar)";
+  btn.disabled = false;
+  busy = false;
 });
 
 /* ---------------- simulador de bascula ---------------- */
