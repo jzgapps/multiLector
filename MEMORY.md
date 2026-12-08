@@ -26,9 +26,22 @@ Aplicacion web responsive para leer codigos de barras con la camara del disposit
 - Flash solo se muestra si `track.getCapabilities()` incluye `torch`.
 - BarcodeDetector nativo primero; ZXing como fallback.
 
-## Pendientes
-1. `git init`, `git add`, `git commit`
-2. `gh repo create jzgapps/multiLector` + `git push`
-3. Desplegar en Vercel (vercel deploy --prod)
-4. Crear release v1.2.0 con GUIA-USUARIO.pdf
-5. Probar con servidor puente local en 192.168.1.29:57892
+## Pendientes (completados)
+- 2026-12-08: git init, commit, push a github.com/jzgapps/multiLector (forzado)
+- 2026-12-08: Release v1.2.0 creada con GUIA-USUARIO.pdf como asset
+- 2026-12-08: Desplegado en Vercel: https://multilector.vercel.app (HTTP 200 verificado)
+- 2026-12-08: Endpoint API /api/tcp responde correctamente (prueba ECONNREFUSED esperado sin puente local)
+
+## Para probar end-to-end con servidor local
+1. Ejecutar en maquina local (192.168.1.29): `npm install ws && node server/local-bridge.js`
+2. Abrir https://multilector.vercel.app
+3. Configurar: URL puente http://192.168.1.29:57892, IP destino, Puerto TCP
+4. Probar lector de cámara y simulador de báscula
+
+## Pruebas verificadas
+- Frontend en Vercel: HTTP 200
+- Version v1.2.0 visible en interfaz (barra superior y modal)
+- Endpoint API /api/tcp: responde correctamente (ECONNREFUSED sin puente local, esperado)
+- Cámara: solicita permisos solo al hacer clic en Leer
+- Configuración: modal obligatorio antes de abrir cámara si falta config
+- Flash: detecta soporte torch, oculta si no disponible (iOS/Safari)
