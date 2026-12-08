@@ -24,6 +24,13 @@ const store = {
   },
 };
 
+const APP_VERSION = "1.1.0";
+
+function setVersionLabels() {
+  const el = $("cfg-version");
+  if (el) el.textContent = `Version ${APP_VERSION}`;
+}
+
 /* ---------------- toasts ---------------- */
 let toastTimer;
 function toast(msg, kind = "") {
@@ -336,4 +343,5 @@ $("scale-stop").addEventListener("click", stopScale);
 
 /* ---------------- arranque ---------------- */
 refreshConn();
+setVersionLabels();
 if (cfgInitial) openConfig(true);

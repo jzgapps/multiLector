@@ -64,6 +64,17 @@ button { font-family: inherit; cursor: pointer; }
   color: var(--amber);
 }
 
+.version-badge {
+  font-size: .68rem;
+  font-weight: 600;
+  color: var(--amber-deep);
+  margin-left: 10px;
+  padding: 4px 8px;
+  border: 1px solid var(--amber-deep);
+  border-radius: 6px;
+  letter-spacing: .04em;
+}
+
 .icon-btn {
   display: grid;
   place-items: center;

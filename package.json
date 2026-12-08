@@ -1,0 +1,8 @@
+{
+  "devDependencies": {
+    "markdown-pdf": "^11.0.0",
+    "marked": "^18.4.0",
+    "pdfkit": "^0.21.0",
+    "puppeteer": "^26.0.0"
+  }
+}
