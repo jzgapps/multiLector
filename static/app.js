@@ -16,7 +16,7 @@ const store = {
   },
 };
 
-const APP_VERSION = "1.3.1";
+const APP_VERSION = "1.3.2";
 
 /* ---------------- toasts ---------------- */
 let toastTimer;
@@ -165,7 +165,7 @@ async function startReader() {
   $("reader-hint").textContent = "Solicitando permiso de camara…";
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } },
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
       audio: false,
     });
   } catch (e) {
@@ -178,7 +178,7 @@ async function startReader() {
     return;
   }
   videoEl.srcObject = stream;
-  await videoEl.play().catch(() => {});
+  try { await videoEl.play(); } catch { /* iOS puede bloquear autoplay sin interaccion */ }
 
   const track = stream.getVideoTracks()[0];
   const caps = track.getCapabilities ? track.getCapabilities() : {};
@@ -187,6 +187,13 @@ async function startReader() {
   if (!hasTorch) {
     toast("Este dispositivo no permite controlar el flash desde el navegador.", "err");
   }
+
+  // Esperar a que el video tenga datos antes de iniciar el lector
+  await new Promise((resolve) => {
+    if (videoEl.readyState >= 2) return resolve();
+    videoEl.addEventListener("loadeddata", () => resolve(), { once: true });
+    setTimeout(() => resolve(), 3000);
+  });
 
   if ("BarcodeDetector" in window) {
     try {
@@ -220,6 +227,10 @@ async function startZxing() {
       await loadScript("https://unpkg.com/@zxing/library@0.21.3/dist/umd/index.min.js");
     }
     if (!window.ZXing) throw new Error("ZXing no se cargo");
+
+    // En iOS (Safari) decodeFromStream falla; usar decodeFromVideoElement
+    const useVideoElement = !("BarcodeDetector" in window) && /iPad|iPhone|iPod/.test(navigator.userAgent);
+
     zxingReader = new ZXing.BrowserMultiFormatReader();
     const hints = new Map();
     hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
@@ -230,23 +241,38 @@ async function startZxing() {
       ZXing.BarcodeFormat.CODABAR, ZXing.BarcodeFormat.QR_CODE,
       ZXing.BarcodeFormat.DATA_MATRIX, ZXing.BarcodeFormat.PDF_417,
     ]);
-    zxingReader.decodeFromStream(
-      stream,
-      videoEl,
-      (result, error) => {
-        if (result) {
-          onDetected(result.getText());
-        } else if (error && !error.message.includes("No video device found")) {
-          console.error("ZXing error:", error);
-        }
-      },
-      { hints }
-    );
+
+    if (useVideoElement) {
+      zxingReader.decodeFromVideoElement(
+        videoEl,
+        (result, error) => {
+          if (result) {
+            onDetected(result.getText());
+          } else if (error && !error.message.includes("No video device found")) {
+            console.error("ZXing error:", error);
+          }
+        },
+        { hints, timeBetweenScans: 500 }
+      );
+    } else {
+      zxingReader.decodeFromStream(
+        stream,
+        videoEl,
+        (result, error) => {
+          if (result) {
+            onDetected(result.getText());
+          } else if (error && !error.message.includes("No video device found")) {
+            console.error("ZXing error:", error);
+          }
+        },
+        { hints, timeBetweenScans: 500 }
+      );
+    }
     $("reader-hint").textContent = "Apunta al codigo de barras";
   } catch (e) {
     console.error("ZXing fallo:", e);
     $("reader-hint").textContent =
-      "No se pudo decodificar. Usa Chrome/Edge (Android/PC) o Safari (iPhone) y actualiza el navegador.";
+      "No se pudo decodificar. Prueba con Chrome/Edge o actualiza Safari/iOS.";
     toast("Lector no disponible en este navegador", "err");
   }
 }
