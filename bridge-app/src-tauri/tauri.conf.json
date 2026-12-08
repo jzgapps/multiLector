@@ -1,6 +1,6 @@
 {
   "productName": "multiLector Bridge",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "identifier": "com.jzgapps.multilector.bridge",
   "build": {
     "frontendDist": "../src"
@@ -23,6 +23,32 @@
     "targets": "msi",
     "icon": [
       "icons/icon.ico"
-    ]
+    ],
+    "resources": {
+      "../../server/*.js": "server/",
+      "../../static/": "static/",
+      "../../node_modules/selfsigned/": "node_modules/selfsigned/",
+      "../../node_modules/@noble/hashes/": "node_modules/@noble/hashes/",
+      "../../node_modules/@peculiar/asn1-cms/": "node_modules/@peculiar/asn1-cms/",
+      "../../node_modules/@peculiar/asn1-csr/": "node_modules/@peculiar/asn1-csr/",
+      "../../node_modules/@peculiar/asn1-ecc/": "node_modules/@peculiar/asn1-ecc/",
+      "../../node_modules/@peculiar/asn1-pfx/": "node_modules/@peculiar/asn1-pfx/",
+      "../../node_modules/@peculiar/asn1-pkcs8/": "node_modules/@peculiar/asn1-pkcs8/",
+      "../../node_modules/@peculiar/asn1-pkcs9/": "node_modules/@peculiar/asn1-pkcs9/",
+      "../../node_modules/@peculiar/asn1-rsa/": "node_modules/@peculiar/asn1-rsa/",
+      "../../node_modules/@peculiar/asn1-schema/": "node_modules/@peculiar/asn1-schema/",
+      "../../node_modules/@peculiar/asn1-x509/": "node_modules/@peculiar/asn1-x509/",
+      "../../node_modules/@peculiar/asn1-x509-attr/": "node_modules/@peculiar/asn1-x509-attr/",
+      "../../node_modules/@peculiar/utils/": "node_modules/@peculiar/utils/",
+      "../../node_modules/@peculiar/x509/": "node_modules/@peculiar/x509/",
+      "../../node_modules/asn1js/": "node_modules/asn1js/",
+      "../../node_modules/bytestreamjs/": "node_modules/bytestreamjs/",
+      "../../node_modules/pkijs/": "node_modules/pkijs/",
+      "../../node_modules/pvtsutils/": "node_modules/pvtsutils/",
+      "../../node_modules/pvutils/": "node_modules/pvutils/",
+      "../../node_modules/reflect-metadata/": "node_modules/reflect-metadata/",
+      "../../node_modules/tslib/": "node_modules/tslib/",
+      "../../node_modules/tsyringe/": "node_modules/tsyringe/"
+    }
   }
 }

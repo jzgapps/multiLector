@@ -1,6 +1,6 @@
 # multiLector
 
-Guia de usuario - version 1.8.1
+Guia de usuario - version 1.8.2
 
 ## 1. Que hace
 
@@ -17,7 +17,7 @@ puente**. Muestra la URL y un codigo QR para abrir la app desde el celular.
 - El menu **Archivo** (y el clic derecho en el icono de la bandeja del sistema) ofrece **Minimizar a
   bandeja** y **Salir**. El boton **X** de la barra de titulo tambien minimiza a bandeja: el puente
   sigue corriendo hasta que elijas Salir.
-- Requisitos: Node.js instalado y el repo multiLector en la maquina (se busca automaticamente).
+- Requisitos: Windows 10/11, Node.js 18 o superior y Microsoft Edge WebView2 Runtime (Windows 11 ya lo trae; para instalarlo: `winget install --id Microsoft.EdgeWebView2Runtime --source winget -e --silent --accept-package-agreements --accept-source-agreements`). No hace falta clonar el repo: el instalador trae todo lo necesario.
 
 ### Opcion B: manual
 

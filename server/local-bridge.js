@@ -25,7 +25,17 @@ for (let i = 0; i < args.length; i++) {
 // Último código enviado (clave ip:puerto:datos) y cuándo, para el cooldown
 let lastSent = { key: "", at: 0 };
 const STATIC_DIR = path.join(__dirname, "..", "static");
-const CERT_DIR = path.join(__dirname, ".cert");
+// .cert junto al servidor si es escribible; en Program Files no lo es → perfil del usuario
+const CERT_DIR = (() => {
+  const local = path.join(__dirname, ".cert");
+  try {
+    fs.mkdirSync(local, { recursive: true });
+    fs.accessSync(local, fs.constants.W_OK);
+    return local;
+  } catch {
+    return path.join(os.homedir(), ".multilector", "cert");
+  }
+})();
 const MIME = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",

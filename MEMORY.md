@@ -121,3 +121,15 @@ REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiForm
 - bridge-app/src-tauri/target/ anadido a .gitignore y fuera del indice (3669 archivos; el push original subio un .rmeta de 91MB - GH001)
 - MSI re-subido al release v1.6.0 con --clobber (2981888 bytes = build final) y notas actualizadas
 - Verificado: QR+URL en pantalla (usuario), boton Iniciar arranca node (HTTPS 200), cierre de la ventana mata node, sin consola negra
+
+
+## 2026-12-08 - v1.8.2 / Bridge 1.2.2: MSI autocontenido, sin fallback D:\, PDFs con formato
+- OBJETIVO del usuario: (1) el MSI debe dejar server/local-bridge.js junto al .exe; (2) eliminar la dependencia del repo en D:\; (3) arreglar el render de negritas en los PDF; (4) documentar requisitos WebView2 + Node LTS con comandos winget/PowerShell y guia WebView2 Fixed Version.
+- tauri.conf.json: bundle.resources (mapa origen->destino) empaqueta en el MSI, dentro de la raiz de instalacion junto al exe: server/*.js (glob para NO incluir .cert), static/ completo y el cierre de dependencias de node_modules (selfsigned + 21 paquetes, 6.2 MB, calculado con script de cierre). MSI 2.95 -> 4.59 MiB.
+- main.rs: find_multilector_dir() ya no usa D:\Info Usuarios\SENA\...; fallback ahora %USERPROFILE%\multiLector. Orden: exe -> cwd -> %USERPROFILE%\multiLector.
+- local-bridge.js: CERT_DIR intenta server/.cert y, si la carpeta no es escribible (Program Files sin permisos), cae a %USERPROFILE%\.multilector\cert.
+- generate-pdf.js: reescrito con parseo markdown inline (**negrita** -> Helvetica-Bold, *cursilla* -> Oblique, codigo -> Courier) y bloques de codigo; verificado en el binario PDF (fuentes embebidas). Antes imprimia **Hola** literal.
+- Docs: GUIA-DESARROLLADOR con requisitos winget (Node LTS, WebView2), script PowerShell sin winget (NuGet + Microsoft.WinGet.Client + Repair-WinGetPackageManager -AllUsers) y seccion 8 con la guia manual WebView2 Fixed Version (expand del .cab + WEBVIEW2_BROWSER_EXECUTABLE_FOLDER a nivel Machine). GUIA-USUARIO y README actualizados.
+- Versiones: app 1.8.2 (static/app.js + badge), bridge 1.2.2 (tauri.conf.json, Cargo.toml, footer).
+- TEST PASS instalado: MSI 1.2.2 instalado en Program Files (1147 archivos, 15.6 MB, sin .cert incluida); UIA boton "Iniciar puente" -> node corre ""C:\Program Files\multiLector Bridge\server\local-bridge.js"" --port 51079 --cooldown 800; HTTPS 200 sirve static/ con badge v1.8.2 y zxing (336008 bytes); POST /api/tcp -> receptor TCP recibio `TEST-INSTALADO\n` (end-to-end HTTP->TCP con \n); exe sin cadena `D:\Info Usuarios`; cert se creo en Program Files (proceso con permisos) y el fallback %USERPROFILE%\.multilector\cert existe para usuarios sin permisos.
+- Rollback: tag v1.8.1 (MSI 1.2.1).

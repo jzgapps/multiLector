@@ -93,10 +93,10 @@ fn find_multilector_dir() -> Option<std::path::PathBuf> {
     if let Ok(cwd) = std::env::current_dir() {
         starts.push(cwd);
     }
-    // fallback: ruta conocida del repo en esta máquina
-    starts.push(std::path::PathBuf::from(
-        r"D:\Info Usuarios\SENA\Desktop\Apps REA\multiLector",
-    ));
+    // fallback: %USERPROFILE%\multiLector (copia del repo en el perfil del usuario)
+    if let Some(home) = std::env::var_os("USERPROFILE") {
+        starts.push(std::path::PathBuf::from(home).join("multiLector"));
+    }
 
     for start in starts {
         let mut dir = start;

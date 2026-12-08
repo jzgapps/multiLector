@@ -16,7 +16,7 @@ const store = {
   },
 };
 
-const APP_VERSION = "1.8.1";
+const APP_VERSION = "1.8.2";
 const EOLS = { lf: "\n", crlf: "\r\n", cr: "\r" };
 
 /* ---------------- toasts ---------------- */
