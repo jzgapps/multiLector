@@ -1,18 +1,18 @@
-# MEMORY — multiLector
+﻿# MEMORY â€” multiLector
 
 ## Que es
 Aplicacion web responsive para leer codigos de barras con la camara del dispositivo y enviarlos por TCP a una IP/puerto configurados. Incluye simulador de bascula (peso aleatorio con 3 decimales). Frontend en Vercel + servidor puente local Node.js (ejecuta en 192.168.1.29:57892).
 
 ## Estructura
-- `static/index.html` — pagina unica, PWA (manifest + iconos).
-- `static/style.css` — diseno responsive, paleta grafico/amber/verde.
-- `static/app.js` — logica: localStorage, modal config, lector camara, simulador bascula, envio TCP, registro de actividad.
-- `static/logo.svg` — logo propio. PNGs generados (192, 512, apple-touch, favicon).
-- `static/manifest.webmanifest` — PWA manifest.
-- `api/tcp.js` — Vercel Function Node.js proxy TCP (POST /api/tcp).
-- `server/local-bridge.js` — Servidor puente local Node.js (HTTP -> TCP). Ejecutar en maquina local.
-- `vercel.json` — configuracion de Vercel.
-- `AGENTS.md` — reglas del proyecto. `MEMORY.md` — este archivo.
+- `static/index.html` â€” pagina unica, PWA (manifest + iconos).
+- `static/style.css` â€” diseno responsive, paleta grafico/amber/verde.
+- `static/app.js` â€” logica: localStorage, modal config, lector camara, simulador bascula, envio TCP, registro de actividad.
+- `static/logo.svg` â€” logo propio. PNGs generados (192, 512, apple-touch, favicon).
+- `static/manifest.webmanifest` â€” PWA manifest.
+- `api/tcp.js` â€” Vercel Function Node.js proxy TCP (POST /api/tcp).
+- `server/local-bridge.js` â€” Servidor puente local Node.js (HTTP -> TCP). Ejecutar en maquina local.
+- `vercel.json` â€” configuracion de Vercel.
+- `AGENTS.md` â€” reglas del proyecto. `MEMORY.md` â€” este archivo.
 
 ## Historial de cambios
 - 2026-12-08: reconstruccion completa sin Rust. Node.js puro. Arquitectura frontend(Vercel) + puente local(Node.js).
@@ -36,14 +36,14 @@ Aplicacion web responsive para leer codigos de barras con la camara del disposit
 1. Ejecutar en maquina local (192.168.1.29): `npm install ws && node server/local-bridge.js`
 2. Abrir https://multilector.vercel.app
 3. Configurar: URL puente http://192.168.1.29:57892, IP destino, Puerto TCP
-4. Probar lector de cámara y simulador de báscula
+4. Probar lector de cÃ¡mara y simulador de bÃ¡scula
 
 ## Pruebas verificadas
 - Frontend en Vercel: HTTP 200
 - Version v1.2.0 visible en interfaz (barra superior y modal)
 - Endpoint API /api/tcp: responde correctamente (ECONNREFUSED sin puente local, esperado)
-- Cámara: solicita permisos solo al hacer clic en Leer
-- Configuración: modal obligatorio antes de abrir cámara si falta config
+- CÃ¡mara: solicita permisos solo al hacer clic en Leer
+- ConfiguraciÃ³n: modal obligatorio antes de abrir cÃ¡mara si falta config
 - Flash: detecta soporte torch, oculta si no disponible (iOS/Safari)
 
 - 2026-12-08 (v1.3.0): CAUSA RAIZ del bug 'solo marco amarillo': .reader/.overlay tenian display:flex que anulaba el atributo hidden -> agregado [hidden]{display:none !important}. Puente reescrito (Node puro, HTTPS autofirmado puerto 8443, sirve static + /api/tcp) porque camara exige HTTPS y pagina https no puede llamar http local (mixed content). Config simplificada a IP+puerto destino (57892 es el DESTINO TCP, no el puente). Vercel solo sirve la UI.
@@ -54,9 +54,21 @@ Aplicacion web responsive para leer codigos de barras con la camara del disposit
 
 ## VERSION FUNCIONAL DE REFERENCIA: v1.4.1 (tag git: v1.4.1-funcional, commit del release v1.4.1)
 Confirmado por el usuario (2026-12-08): el lector por camara funciona en iOS (iPhone 12 Pro Max) y Android, con escaneo continuo y boton Capturar.
-REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiFormatReader + HTMLCanvasElementLuminanceSource + HybridBinarizer, BarcodeDetector si existe, ZXing local en static/vendor/zxing.min.js, boton #reader-capture, img #reader-still) NO se debe alterar. Si cualquier cambio daña el lector, restaurar esa seccion desde el tag: git checkout v1.4.1-funcional -- static/app.js static/index.html static/style.css static/vendor
+REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiFormatReader + HTMLCanvasElementLuminanceSource + HybridBinarizer, BarcodeDetector si existe, ZXing local en static/vendor/zxing.min.js, boton #reader-capture, img #reader-still) NO se debe alterar. Si cualquier cambio daÃ±a el lector, restaurar esa seccion desde el tag: git checkout v1.4.1-funcional -- static/app.js static/index.html static/style.css static/vendor
 
 - 2026-12-08 (v1.5.0): Fin de linea configurable (LF por defecto, CRLF, CR) en el modal de configuracion. Verificado con receptor TCP crudo: el puente envia 0a / 0d0a / 0d correctamente (y agrega 0a si el dato no trae terminador). Si la app receptora no ve el salto, probar CRLF. OJO: Node no recarga codigo; reiniciar el puente tras cada cambio en server/local-bridge.js. Seccion del lector sin cambios vs v1.4.1-funcional.
 
 
 - 2026-12-08 (v1.5.1): boton Capturar con icono de camara + fin de linea configurable (LF/CRLF/CR). tcpReceiverServer v0.1.4 (MSI instalado) ahora simula Enter ({ENTER}) tras pegar cuando el mensaje termina en \n.
+
+## Despliegue local - puente Tauri v1.6.0
+- Nueva app de escritorio Windows: multiLector Bridge (Tauri 2)
+- Carpeta bridge-app/ contiene el launcher Tauri que inicia el servidor puente Node.js local
+- server/local-bridge.js acepta --port y --host para ejecutar en puerto libre
+- Build: cd bridge-app && cargo tauri build genera MSI en src-tauri/target/release/bundle/msi/
+- MSI instalado: multiLector Bridge_1.0.0_x64_en-US.msi (bridge-app v1.0.0)
+- El puente sirve la app estatica por HTTPS local; desde el celular se escanea el codigo QR o se abre la URL mostrada por la app de escritorio
+- Todo queda en local (sin GitHub Pages ni Vercel)
+- GitHub Pages desactivado
+- Proyecto Vercel multiLector eliminado
+
