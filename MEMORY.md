@@ -51,3 +51,7 @@ Aplicacion web responsive para leer codigos de barras con la camara del disposit
 
 - 2026-12-08 (v1.4.1): CAUSA RAIZ lectura iOS: ZXing decodeFromImage NO acepta canvas (solo img/url) y app.js llamaba $('reader-capture') inexistente -> TypeError al cargar que rompia todo el script. Reescrita la seccion lector: MultiFormatReader + HTMLCanvasElementLuminanceSource + HybridBinarizer (verificado en Edge con EAN-13/Code128/QR), escaneo continuo + boton Capturar (congela imagen, lee, envia, limpia). Verificar siempre que los ids de app.js existan en index.html. Puente garantiza \n final.
 
+
+## VERSION FUNCIONAL DE REFERENCIA: v1.4.1 (tag git: v1.4.1-funcional, commit del release v1.4.1)
+Confirmado por el usuario (2026-12-08): el lector por camara funciona en iOS (iPhone 12 Pro Max) y Android, con escaneo continuo y boton Capturar.
+REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiFormatReader + HTMLCanvasElementLuminanceSource + HybridBinarizer, BarcodeDetector si existe, ZXing local en static/vendor/zxing.min.js, boton #reader-capture, img #reader-still) NO se debe alterar. Si cualquier cambio daña el lector, restaurar esa seccion desde el tag: git checkout v1.4.1-funcional -- static/app.js static/index.html static/style.css static/vendor

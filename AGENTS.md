@@ -14,3 +14,7 @@ Lector de codigos de barras por camara con envio por TCP. Frontend en Vercel + s
 - Config URL puente + IP/puerto en localStorage; modal obligatorio al inicio.
 - Responsive (iPhone 12 Pro Max y similares). Logo e iconos propios.
 - Documentacion: README.md + release con GUIA-USUARIO.pdf.
+
+## Regla del lector (IMPORTANTE)
+La version v1.4.1 (tag v1.4.1-funcional) es la referencia funcional del lector por camara en iOS y Android. Si un cambio daña el lector, volver a esa logica: git checkout v1.4.1-funcional -- static/app.js static/index.html static/style.css static/vendor
+
