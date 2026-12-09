@@ -1,6 +1,6 @@
 # multiLector
 
-Guia de usuario - version 1.9.3
+Guia de usuario - version 1.9.4
 
 ## 1. Que hace
 

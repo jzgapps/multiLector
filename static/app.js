@@ -16,7 +16,7 @@ const store = {
   },
 };
 
-const APP_VERSION = "1.9.3";
+const APP_VERSION = "1.9.4";
 const EOLS = { lf: "\n", crlf: "\r\n", cr: "\r" };
 
 

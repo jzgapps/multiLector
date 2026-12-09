@@ -107,8 +107,15 @@ function Get-WebView2Executable {
     foreach ($key in $registryKeys) {
         $properties = Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue
         if ($properties -and $properties.pv -and $properties.pv -ne "0.0.0.0") {
-            # El registro confirma la instalacion del runtime Evergreen.
-            return "Registro WebView2 ($($properties.pv))"
+            # El registro confirma la instalacion, pero no sustituye la ruta real
+            # del ejecutable. Se continua buscando msedgewebview2.exe.
+            $installLocation = $properties.installLocation
+            if ($installLocation) {
+                $candidate = Join-Path $installLocation "msedgewebview2.exe"
+                if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+                    return $candidate
+                }
+            }
         }
     }
 
@@ -137,6 +144,78 @@ function Get-WebView2Executable {
 function Test-WebView2 {
     return [bool](Get-WebView2Executable)
 }
+
+function Get-WebView2MachineFolder {
+    return [Environment]::GetEnvironmentVariable(
+        "WEBVIEW2_BROWSER_EXECUTABLE_FOLDER",
+        "Machine"
+    )
+}
+
+function Test-WebView2MachineFolder {
+    $machineFolder = Get-WebView2MachineFolder
+    if (-not $machineFolder) {
+        return $false
+    }
+
+    $machineExe = Join-Path $machineFolder "msedgewebview2.exe"
+    return (Test-Path -LiteralPath $machineExe -PathType Leaf)
+}
+
+function Set-WebView2MachineFolder {
+    Write-Host ""
+    Write-Host "Configuracion de WEBVIEW2_BROWSER_EXECUTABLE_FOLDER (Machine)" -ForegroundColor Cyan
+
+    $exePath = Get-WebView2Executable
+
+    if (-not $exePath -or -not (Test-Path -LiteralPath $exePath -PathType Leaf)) {
+        Write-Host "No se encontro msedgewebview2.exe en las rutas detectadas." -ForegroundColor Red
+        Write-Host "Instala WebView2 o selecciona primero una instalacion valida." -ForegroundColor Yellow
+        Read-Host "Pulsa Enter para continuar" | Out-Null
+        return
+    }
+
+    $folder = Split-Path -Path $exePath -Parent
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+    $isAdmin = $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+
+    if (-not $isAdmin) {
+        Write-Host "Para crear una variable de entorno de equipo se requieren permisos de administrador." -ForegroundColor Yellow
+        Write-Host "Abre PowerShell como Administrador y vuelve a ejecutar esta opcion." -ForegroundColor Yellow
+        Write-Host ""
+        Write-Host "Ruta detectada:" -ForegroundColor Cyan
+        Write-Host "  $folder" -ForegroundColor White
+        Read-Host "Pulsa Enter para continuar" | Out-Null
+        return
+    }
+
+    try {
+        [Environment]::SetEnvironmentVariable(
+            "WEBVIEW2_BROWSER_EXECUTABLE_FOLDER",
+            $folder,
+            "Machine"
+        )
+
+        # Actualiza tambien el entorno de este proceso para que se refleje inmediatamente.
+        $env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER = $folder
+
+        Write-Host ""
+        Write-Host "Variable de entorno configurada correctamente." -ForegroundColor Green
+        Write-Host "Nombre : WEBVIEW2_BROWSER_EXECUTABLE_FOLDER" -ForegroundColor White
+        Write-Host "Ambito : Machine" -ForegroundColor White
+        Write-Host "Valor  : $folder" -ForegroundColor White
+        Write-Host ""
+        Write-Host "La variable apunta a la carpeta que contiene msedgewebview2.exe." -ForegroundColor DarkGray
+        Write-Host "Cierra y vuelve a abrir multiLector Bridge para que otros procesos la reciban." -ForegroundColor Yellow
+    }
+    catch {
+        Write-Host "No se pudo configurar la variable: $($_.Exception.Message)" -ForegroundColor Red
+    }
+
+    Read-Host "Pulsa Enter para continuar" | Out-Null
+}
+
 
 function Test-TcpReceiverServer {
     $installed = Test-Path -LiteralPath $TcpReceiverServerExe -PathType Leaf
@@ -202,11 +281,12 @@ function Test-Winget {
 
 function Get-Status {
     return @{
-        Node        = Test-Node
-        WebView2    = Test-WebView2
-        Install     = Test-Install
-        Winget      = Test-Winget
-        TcpReceiver = Test-TcpReceiverServer
+        Node                      = Test-Node
+        WebView2                  = Test-WebView2
+        WebView2MachineConfigured = Test-WebView2MachineFolder
+        Install                   = Test-Install
+        Winget                    = Test-Winget
+        TcpReceiver               = Test-TcpReceiverServer
     }
 }
 
@@ -347,6 +427,9 @@ function Show-Status {
         $webViewExtra = "Detectado"
     }
 
+    $machineWebViewFolder = Get-WebView2MachineFolder
+    $machineWebViewConfigured = Test-WebView2MachineFolder
+
     function Write-StatusRow {
         param(
             [bool]$Ok,
@@ -370,10 +453,30 @@ function Show-Status {
         Write-Host ""
     }
 
-    Write-StatusRow -Ok $status.Node -Label "Node.js 18 o superior" -Extra $nodeExtra
+    # Estado presentado en el mismo orden de prioridad que el menu.
     Write-StatusRow -Ok $status.WebView2 -Label "Microsoft Edge WebView2 Runtime" -Extra "$webViewExtra"
+
+    if ($machineWebViewConfigured) {
+        Write-Host " [ OK ] WEBVIEW2_BROWSER_EXECUTABLE_FOLDER (Machine): $machineWebViewFolder" -ForegroundColor Green
+    }
+    elseif ($machineWebViewFolder) {
+        Write-Host " [FALTA] La variable Machine existe, pero no contiene un msedgewebview2.exe valido." -ForegroundColor Red
+        Write-Host "         Este requisito es obligatorio. Usa la opcion 2 para corregirla." -ForegroundColor Yellow
+    }
+    else {
+        Write-Host " [FALTA] WEBVIEW2_BROWSER_EXECUTABLE_FOLDER (Machine) no esta configurada." -ForegroundColor Red
+        Write-Host "         Este requisito es obligatorio. Usa la opcion 2 para configurarla." -ForegroundColor Yellow
+    }
+
+    if ($status.Winget) {
+        Write-Host " [ OK ] winget disponible" -ForegroundColor Green
+    }
+    else {
+        Write-Host " [ -- ] winget no disponible" -ForegroundColor DarkYellow
+    }
+
+    Write-StatusRow -Ok $status.Node -Label "Node.js 18 o superior" -Extra $nodeExtra
     Write-StatusRow -Ok $status.Install -Label "Instalacion completa (server, static y dependencias)"
-    Write-Host ""
 
     $tcp = $status.TcpReceiver
     if ($tcp.Installed) {
@@ -382,13 +485,6 @@ function Show-Status {
     }
     else {
         Write-Host " [ -- ] tcpReceiverServer no instalado (opcional)" -ForegroundColor DarkYellow
-    }
-
-    if ($status.Winget) {
-        Write-Host " [ OK ] winget disponible" -ForegroundColor Green
-    }
-    else {
-        Write-Host " [ -- ] winget no disponible" -ForegroundColor DarkYellow
     }
 
     Write-Host ""
@@ -531,7 +627,7 @@ msedgewebview2.exe, no al archivo ejecutable.
 if ($Check) {
     $status = Get-Status
 
-    if ($status.Node -and $status.WebView2 -and $status.Install) {
+    if ($status.Node -and $status.WebView2 -and $status.WebView2MachineConfigured -and $status.Install) {
         exit 0
     }
 
@@ -545,8 +641,8 @@ if ($Check) {
 while ($true) {
     $status = Show-Status
 
-    if ($status.Node -and $status.WebView2 -and $status.Install) {
-        Write-Host "Todos los requisitos obligatorios estan listos." -ForegroundColor Green
+    if ($status.Node -and $status.WebView2 -and $status.WebView2MachineConfigured -and $status.Install) {
+        Write-Host "Todos los requisitos obligatorios estan listos, incluida la variable WebView2 de equipo." -ForegroundColor Green
 
         if ($status.TcpReceiver.Installed) {
             if ($status.TcpReceiver.Running) {
@@ -565,13 +661,15 @@ while ($true) {
         exit 0
     }
 
+    Write-Host "REQUISITO OBLIGATORIO PENDIENTE: configura WEBVIEW2_BROWSER_EXECUTABLE_FOLDER (Machine) para continuar." -ForegroundColor Red
     Write-Host "Menu:" -ForegroundColor Yellow
-    Write-Host "  1) Instalar Node.js LTS"
-    Write-Host "  2) Instalar Microsoft Edge WebView2 Runtime"
+    Write-Host "  1) Instalar Microsoft Edge WebView2 Runtime"
+    Write-Host "  2) Configurar variable WebView2 (Machine)"
     Write-Host "  3) Instalar o reparar WinGet"
-    Write-Host "  4) Volver a verificar"
-    Write-Host "  5) Guia WebView2 Fixed Version (sin internet)"
-    Write-Host "  6) Instalar tcpReceiverServer (opcional)"
+    Write-Host "  4) Instalar Node.js LTS"
+    Write-Host "  5) Instalar tcpReceiverServer (opcional)"
+    Write-Host "  6) Guia WebView2 Fixed Version (sin internet)"
+    Write-Host "  7) Volver a verificar"
     Write-Host "  0) Salir"
     Write-Host ""
 
@@ -579,22 +677,25 @@ while ($true) {
 
     switch ($option) {
         "1" {
-            Install-WithWinget -Id "OpenJS.NodeJS.LTS" -Name "Node.js LTS"
+            Install-WithWinget -Id "Microsoft.EdgeWebView2Runtime" -Name "Microsoft Edge WebView2 Runtime"
         }
         "2" {
-            Install-WithWinget -Id "Microsoft.EdgeWebView2Runtime" -Name "WebView2 Runtime"
+            Set-WebView2MachineFolder
         }
         "3" {
             Install-WingetModule
         }
         "4" {
-            # El bucle vuelve a comprobar los requisitos.
+            Install-WithWinget -Id "OpenJS.NodeJS.LTS" -Name "Node.js LTS"
         }
         "5" {
-            Show-FixedVersionGuide
+            Install-TcpReceiverServer
         }
         "6" {
-            Install-TcpReceiverServer
+            Show-FixedVersionGuide
+        }
+        "7" {
+            # El bucle vuelve a comprobar los requisitos.
         }
         "0" {
             Write-Host "Faltan requisitos. El Bridge podria no iniciar correctamente." -ForegroundColor Red

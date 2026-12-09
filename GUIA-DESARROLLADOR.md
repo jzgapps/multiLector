@@ -1,6 +1,6 @@
 # multiLector — Guia del Desarrollador
 
-Version 1.9.3 · Bridge 1.3.3
+Version 1.9.4 · Bridge 1.3.4
 
 ## 1. Requisitos del sistema
 
