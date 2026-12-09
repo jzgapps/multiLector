@@ -155,3 +155,14 @@ REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiForm
   * Comentarios de Rust corregidos de # (invalido) a //.
   * MSI 1.3.0 recompilado con ambos cambios. Verificado: req-check.ps1 -Check exit 0.
   * Pendiente: pushear a GitHub y crear release (esperando instruccion del usuario).
+
+- 2026-12-08 (v1.9.0 fix upgradeCode) — commit ea380a7, tag v1.9.0 actualizado (NO pusheado a GH):
+  * Agregado bundle.windows.wix.upgradeCode "{A1B2C3D4-E5F6-7890-ABCD-1234567890AB}" en tauri.conf.json.
+  * Problema: al instalar sobre una versión vieja o reinstalar 1.3.0, el MSI con el mismo
+    ProductCode/UpgradeCode no reemplazaba bridge-app.exe, así que el chequeo de requisitos
+    (TUI) no se ejecutaba porque seguía corriendo el ejecutable anterior (sin el fix de WebView2).
+  * Solución: con upgradeCode explícito y diferente, Windows Installer trata la instalación como
+    producto nuevo y reemplaza todos los archivos. El chequeo de requisitos se ejecuta al iniciar
+    el nuevo exe.
+  * Versión se mantiene en 1.3.0 (solo cambia el upgradeCode del MSI, no la versión de producto).
+  * Pendiente: pushear a GitHub y crear release (esperando instruccion del usuario).
