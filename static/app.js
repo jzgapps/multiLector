@@ -16,7 +16,7 @@ const store = {
   },
 };
 
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "2.2.0";
 const EOLS = { lf: "\n", crlf: "\r\n", cr: "\r" };
 
 /* ---------------- sonido (beep sin archivos externos) ---------------- */
@@ -143,7 +143,24 @@ function validUrl(url) {
   }
 }
 
-$("btn-config").addEventListener("click", () => openConfig(false));\n\n$("btn-sound").addEventListener("click", () => {\n  soundEnabled = !soundEnabled;\n  saveSoundPref();\n  const label = $("sound-label");\n  const btn = $("btn-sound");\n  if (soundEnabled) {\n    label.textContent = "Sonido: ON";\n    btn.setAttribute("aria-pressed", "true");\n    btn.setAttribute("title", "Sonido: activado");\n    playBeep();\n  } else {\n    label.textContent = "Sonido: OFF";\n    btn.setAttribute("aria-pressed", "false");\n    btn.setAttribute("title", "Sonido: desactivado");\n  }\n});
+$("btn-config").addEventListener("click", () => openConfig(false));
+
+$("btn-sound").addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  saveSoundPref();
+  const label = $("sound-label");
+  const btn = $("btn-sound");
+  if (soundEnabled) {
+    label.textContent = "Sonido: ON";
+    btn.setAttribute("aria-pressed", "true");
+    btn.setAttribute("title", "Sonido: activado");
+    playBeep();
+  } else {
+    label.textContent = "Sonido: OFF";
+    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("title", "Sonido: desactivado");
+  }
+});
 $("cfg-cancel").addEventListener("click", () => {
   if (store.cfg) $("modal-config").hidden = true;
 });

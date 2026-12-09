@@ -105,7 +105,7 @@ document.getElementById("btn-tcp-receiver").addEventListener("click", async () =
     btn.textContent = "Lanzado";
     setTimeout(() => { btn.textContent = old; }, 2000);
   } catch (e) {
-    alert("No se pudo lanzar tcpReceiverServer: " + e.message);
+    alert("No se pudo lanzar tcpReceiverServer: " + String(e));
   }
 });
 
