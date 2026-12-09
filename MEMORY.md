@@ -195,3 +195,14 @@ REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiForm
     con multiLector Bridge_1.4.0_x64_en-US.msi + GUIA-USUARIO.pdf + GUIA-DESARROLLADOR.pdf.
     Rollback: tag v1.9.0.
   * Árbol limpio (commit 198780d).
+
+- 2026-12-08 (v2.1.0 / bridge v1.5.0) — VERSION ESTABLE (tag v2.1.0, commit dae8006, pusheado a master):
+  * Fix interfaz: mover sound-label fuera del btn-sound en static/index.html para que el grid CSS no rompa los clics; el modal de configuración (IP/puerto) se abre correctamente.
+  * Nuevo boton "Lanzar tcpReceiverServer" en la ventana del Bridge (panel QR/URL) que ejecuta C:\Program Files\tcpReceiverServer\tcpReceiverServer.exe si existe, via comando Tauri launch_tcp_receiver en main.rs.
+  * bridge-app/src/app.js: listener btn-tcp-receiver con feedback visual (texto "Lanzado" por 2s).
+  * Versiones: app 2.1.0 (static/app.js + badge), Bridge 1.5.0 (tauri.conf.json, Cargo.toml, footer).
+  * PDFs regenerados con generate-pdf.js.
+  * MSI multiLector Bridge_1.5.0_x64_en-US.msi (4.59 MiB) compilado.
+  * Release v2.1.0 publicado en GitHub: https://github.com/jzgapps/multiLector/releases/tag/v2.1.0
+    con MSI + GUIA-USUARIO.pdf + GUIA-DESARROLLADOR.pdf. Rollback: tag v2.0.0.
+  * Árbol limpio (commit dae8006).
