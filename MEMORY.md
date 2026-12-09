@@ -168,3 +168,30 @@ REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiForm
   * Release v1.9.0 publicado en GitHub: https://github.com/jzgapps/multiLector/releases/tag/v1.9.0
     con multiLector Bridge_1.3.0_x64_en-US.msi (con upgradeCode + detección WebView2 robusta) +
     GUIA-USUARIO.pdf + GUIA-DESARROLLADOR.pdf. Rollback: tag v1.8.2.
+
+- 2026-12-08 (v2.0.0 / bridge v1.4.0) — VERSION ESTABLE (tag v2.0.0, commit 198780d, pusheado a master):
+  * static/app.js: APP_VERSION = "2.0.0"; beep con Web Audio API (sin archivos externos) en
+    lectura de código de barras (onDetected) y simulador de báscula (scale-send);
+    loadSoundPref()/saveSoundPref() leen/escriben localStorage multilector.sound;
+    playBeep() genera un tono ascendente (880Hz -> 1760Hz, 150ms).
+  * static/index.html: badge v2.0.0; botón btn-sound en barra superior con svg de altavoz y
+    label sound-label (Sonido: ON/OFF).
+  * static/style.css: estilos icon-btn[aria-pressed="true"] (verde) y .sound-label.
+  * bridge-app/setup/req-check.ps1: Test-TcpReceiverServer (instalado en
+    %ProgramFiles%\tcpReceiverServer\tcpReceiverServer.exe + proceso en ejecución),
+    Install-TcpReceiverServer (consulta GitHub releases/latest de jzgapps/tcpReceiverServer,
+    descarga tcpReceiverServer_x.y.z_x64_en-US.msi, instala con msiexec /qn, ejecuta el .exe,
+    limpia el MSI temporal), opción 6 en menú TUI; tcpReceiverServer es opcional (no bloquea
+    el arranque, Get-Status incluye TcpReceiver).
+  * bridge-app/src-tauri: versión 1.4.0 (tauri.conf.json, Cargo.toml, bridge-app/src/index.html).
+    tauri.conf.json ya tenía upgradeCode para reinstalación limpia.
+  * Documentación actualizada: README.md (sonido, tcpReceiverServer), GUIA-USUARIO.md
+    (sección 8 Sonido, sección 9 tcpReceiverServer), GUIA-DESARROLLADOR.md (tcpReceiverServer
+    opcional en requisitos, sonido en sección 2, tcpReceiverServer en pruebas), AGENTS.md.
+  * PDFs regenerados con generate-pdf.js (sin literales **, sin ticks).
+  * MSI multiLector Bridge_1.4.0_x64_en-US.msi (4.59 MiB) compilado y empaquetado.
+  * Release v2.0.0 publicado en GitHub:
+    https://github.com/jzgapps/multiLector/releases/tag/v2.0.0
+    con multiLector Bridge_1.4.0_x64_en-US.msi + GUIA-USUARIO.pdf + GUIA-DESARROLLADOR.pdf.
+    Rollback: tag v1.9.0.
+  * Árbol limpio (commit 198780d).
