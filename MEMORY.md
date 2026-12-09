@@ -224,3 +224,11 @@ REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiForm
   * MSI multiLector Bridge_1.3.1_x64_en-US.msi (4.60 MiB) compilado.
   * Release v1.9.1 publicado en GitHub: https://github.com/jzgapps/multiLector/releases/tag/v1.9.1 con MSI + GUIA-USUARIO.pdf + GUIA-DESARROLLADOR.pdf. Rollback: tag v1.9.0.
   * Árbol limpio (commit 63e4512).
+
+- 2026-12-08 (v1.9.2 / bridge v1.3.2) — VERSION ESTABLE (tag v1.9.2, commit 1948e3b, pusheado a master):
+  * TUI mejorado: cabecera con icono ASCII (dibujo de caja Unicode ██████╗ etc.), mejor ortografía (acentos, "instalación", "requisitos") y mejor disposición de la interfaz de consola en bridge-app/setup/req-check.ps1.
+  * Ruta de tcpReceiver corregida a C:\Program Files\tcpReceiverServer\tcp_receiver_server.exe (con guiones bajos).
+  * Versiones: app 1.9.2, Bridge 1.3.2.
+  * MSI multiLector Bridge_1.3.2_x64_en-US.msi (4.59 MiB) compilado.
+  * Release v1.9.2 publicado en GitHub: https://github.com/jzgapps/multiLector/releases/tag/v1.9.2 con MSI + GUIA-USUARIO.pdf + GUIA-DESARROLLADOR.pdf. Rollback: tag v1.9.1.
+  * Árbol limpio (commit 1948e3b).
