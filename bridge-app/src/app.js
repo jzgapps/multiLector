@@ -97,6 +97,18 @@ document.getElementById("btn-copy").addEventListener("click", () => {
   });
 });
 
+document.getElementById("btn-tcp-receiver").addEventListener("click", async () => {
+  try {
+    await invoke("launch_tcp_receiver");
+    const btn = document.getElementById("btn-tcp-receiver");
+    const old = btn.textContent;
+    btn.textContent = "Lanzado";
+    setTimeout(() => { btn.textContent = old; }, 2000);
+  } catch (e) {
+    alert("No se pudo lanzar tcpReceiverServer: " + e.message);
+  }
+});
+
 // Escuchar eventos de Tauri
 window.__TAURI__?.event?.listen("bridge-started", (payload) => {
   const url = payload.payload || payload.message || "";

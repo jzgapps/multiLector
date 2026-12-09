@@ -303,13 +303,26 @@ fn stop_bridge() -> Result<(), String> {
     Ok(())
 }
 
+/// Lanza tcpReceiverServer.exe desde C:\Program Files\tcpReceiverServer\ si existe.
+#[tauri::command]
+fn launch_tcp_receiver() -> Result<(), String> {
+    let exe = std::path::Path::new(r"C:\Program Files\tcpReceiverServer\tcpReceiverServer.exe");
+    if !exe.exists() {
+        return Err("tcpReceiverServer.exe no encontrado en C:\\Program Files\\tcpReceiverServer".to_string());
+    }
+    match std::process::Command::new(exe).spawn() {
+        Ok(_) => Ok(()),
+        Err(e) => Err(format!("No se pudo lanzar tcpReceiverServer: {}", e)),
+    }
+}
+
 fn main() {
     // Requisitos primero (antes de crear la ventana: sin WebView2 no podria abrirse)
     if !ensure_requirements() {
         return;
     }
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![get_config, start_bridge, stop_bridge])
+        .invoke_handler(tauri::generate_handler![get_config, start_bridge, stop_bridge, launch_tcp_receiver])
         // Botón X / Cerrar de la barra de título: minimize a la bandeja en vez de salir
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
