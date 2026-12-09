@@ -1,6 +1,6 @@
 # multiLector — Guia del Desarrollador
 
-Version 1.9.0 · Bridge 1.3.0
+Version 2.0.0 · Bridge 1.4.0
 
 ## 1. Requisitos del sistema
 
@@ -33,12 +33,14 @@ Para CORRER los ejecutables (sin compilar nada):
 
   El MSI descarga WebView2 automaticamente durante la instalacion si falta y hay red. Si no hay red (entornos aislados), ver la seccion 8 (instalacion manual con el paquete .cab).
 
+- **tcpReceiverServer (opcional)**: app de Windows que recibe datos por TCP y los pega en el destino (simula Enter tras pegar cuando el mensaje termina en `\n`). El TUI del Bridge puede instalarla desde https://github.com/jzgapps/tcpReceiverServer (ultimo release, MSI `tcpReceiverServer_x.y.z_x64_en-US.msi`). Se instala en `C:\Program Files\tcpReceiverServer\tcpReceiverServer.exe`. Tras la instalacion, el Bridge lo ejecuta automaticamente; debes activarlo manualmente en su interfaz. **No es necesario para usar multiLector**.
+
 - Red local (WiFi/Ethernet) con IP privada (192.x / 10.x / 172.x) y el equipo destino (receptor TCP) encendido en la misma red.
 - Firewall de Windows: permite trafico entrante en el puerto HTTPS efimero del puente y salida TCP al puerto destino (ej. 57892).
 
 No hace falta: Visual Studio, Rust, ni cuenta de Vercel/GitHub para usar el sistema. **Tampoco hace falta clonar el repo en una maquina con el MSI instalado**: el instalador lleva `server/local-bridge.js`, `static/` y `node_modules/` junto al .exe (ver seccion 5).
 
-**Verificacion automatica al abrir el Bridge**: `main.rs` comprueba en silencio Node.js 18+, WebView2 y la instalacion completa antes de crear la ventana. Si falta algo, se abre una consola con el TUI `setup/req-check.ps1` (PowerShell, no necesita Node) que permite instalar Node LTS o WebView2 con winget, repairar winget, consultar la guia Fixed Version (seccion 8) y re-verificar; el Bridge solo continua cuando todo este en verde. Modo script: `req-check.ps1 -Check` (silencioso, exit 0 = OK).
+**Verificacion automatica al abrir el Bridge**: `main.rs` comprueba en silencio Node.js 18+, WebView2 y la instalacion completa antes de crear la ventana. Si falta algo, se abre una consola con el TUI `setup/req-check.ps1` (PowerShell, no necesita Node) que permite instalar Node LTS o WebView2 con winget, repairar winget, consultar la guia Fixed Version (seccion 8), instalar tcpReceiverServer (opcional) y re-verificar; el Bridge solo continua cuando todo este en verde. Modo script: `req-check.ps1 -Check` (silencioso, exit 0 = OK). tcpReceiverServer es opcional: no bloquea el arranque si falta.
 
 ## 2. Correr el sistema (modo usuario)
 
@@ -46,7 +48,7 @@ No hace falta: Visual Studio, Rust, ni cuenta de Vercel/GitHub para usar el sist
 2. Abrir multiLector Bridge, ajustar **Espera entre lecturas (ms)** si hace falta (por defecto 800) y pulsar **Iniciar puente**.
 3. Escanear el QR con el celular (misma WiFi), aceptar el certificado.
 4. Configurar IP/puerto del destino TCP en el modal (se guarda en localStorage).
-5. Boton **Leer** para escanear, o **Simular bascula**.
+5. Boton **Leer** para escanear, o **Simular bascula**. Al enviar se reproduce un breve beep (activable/desactivable con el boton **Sonido** en la barra superior).
 
 ## 3. Correr el sistema (modo manual / desarrollo)
 
@@ -131,6 +133,7 @@ Desinstalacion: el MSI borra todo lo que instala. Como el certificado se guarda 
 - Bandeja: X -> la app sigue viva y el puerto HTTPS responde; Archivo -> Salir mata app y node (`taskkill /T /F`).
 - Version: comprobar `FileVersion` del exe instalado y el badge en la UI.
 - Requisitos: `powershell -File setup\req-check.ps1 -Check` debe salir 0; con un PATH sin `node` debe salir 1 y el Bridge debe abrir la consola del TUI.
+- tcpReceiverServer (opcional): en el TUI, opcion 6, descarga e instala el ultimo release de https://github.com/jzgapps/tcpReceiverServer y ejecuta `tcpReceiverServer.exe`; el usuario lo activa manualmente.
 - Desinstalar: con el puente en marcha, desinstalar desde Programas y características; al terminar no debe quedar `C:\Program Files\multiLector Bridge` ni registro de desinstalacion.
 - Upgrade: instalar la version nueva sobre la anterior; los archivos nuevos deben quedar intactos (no los borra la limpieza de la version anterior).
 

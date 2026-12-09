@@ -16,8 +16,37 @@ const store = {
   },
 };
 
-const APP_VERSION = "1.9.0";
+const APP_VERSION = "2.0.0";
 const EOLS = { lf: "\n", crlf: "\r\n", cr: "\r" };
+
+/* ---------------- sonido (beep sin archivos externos) ---------------- */
+let soundEnabled = true;
+function loadSoundPref() {
+  try {
+    const v = localStorage.getItem("multilector.sound");
+    soundEnabled = v !== null ? JSON.parse(v) : true;
+  } catch { soundEnabled = true; }
+}
+function saveSoundPref() {
+  try { localStorage.setItem("multilector.sound", JSON.stringify(soundEnabled)); } catch { /* no persistente */ }
+}
+function playBeep() {
+  if (!soundEnabled) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(1760, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.15);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.15);
+  } catch { /* audio no disponible o bloqueado por el navegador */ }
+}
 
 /* ---------------- toasts ---------------- */
 let toastTimer;
@@ -114,7 +143,7 @@ function validUrl(url) {
   }
 }
 
-$("btn-config").addEventListener("click", () => openConfig(false));
+$("btn-config").addEventListener("click", () => openConfig(false));\n\n$("btn-sound").addEventListener("click", () => {\n  soundEnabled = !soundEnabled;\n  saveSoundPref();\n  const label = $("sound-label");\n  const btn = $("btn-sound");\n  if (soundEnabled) {\n    label.textContent = "Sonido: ON";\n    btn.setAttribute("aria-pressed", "true");\n    btn.setAttribute("title", "Sonido: activado");\n    playBeep();\n  } else {\n    label.textContent = "Sonido: OFF";\n    btn.setAttribute("aria-pressed", "false");\n    btn.setAttribute("title", "Sonido: desactivado");\n  }\n});
 $("cfg-cancel").addEventListener("click", () => {
   if (store.cfg) $("modal-config").hidden = true;
 });
@@ -289,7 +318,7 @@ async function onDetected(code, force = false) {
 
   const toastEl = $("reader-toast");
   try {
-    await sendTcp(code + "\n");
+    await sendTcp(code + "\n");\n    playBeep();
     toastEl.textContent = `Enviado: ${code}`;
     toastEl.className = "reader-toast";
     logLine(code, true);
@@ -401,6 +430,7 @@ $("scale-send").addEventListener("click", async () => {
   $("scale-value").textContent = value;
   try {
     await sendTcp(`${value}\n`);
+    playBeep();
     logLine(`${value} kg`, true);
     refreshConn();
     toast(`${value} kg enviado`, "ok");
@@ -416,6 +446,7 @@ $("scale-stop").addEventListener("click", stopScale);
 /* ---------------- arranque ---------------- */
 function init() {
   try {
+    loadSoundPref();
     refreshConn();
     setVersionLabels();
     const cfg = store.cfg;
@@ -430,3 +461,5 @@ function init() {
 }
 
 init();
+
+

@@ -12,6 +12,8 @@ Lector de codigos de barras por camara con envio por TCP. Todo local: frontend s
 - Lector de camara (BarcodeDetector nativo + ZXing fallback) con flash si el dispositivo lo permite.
 - Simulador de bascula: peso maximo configurable, numero aleatorio 0..maximo con 3 decimales, envio por TCP con `\n`.
 - Config URL puente + IP/puerto en localStorage; modal obligatorio al inicio.
+- **Sonido (beep)**: al leer codigo de barras o enviar peso de bascula simulada, se reproduce un breve beep via Web Audio API (sin archivos externos). Interruptor activar/desactivar en la barra superior (se recuerda en localStorage `multilector.sound`).
+- **tcpReceiverServer (opcional)**: el TUI del Bridge puede instalar tcpReceiverServer desde https://github.com/jzgapps/tcpReceiverServer (ultimo release, MSI `tcpReceiverServer_x.y.z_x64_en-US.msi`). Se instala en `C:\Program Files\tcpReceiverServer\tcpReceiverServer.exe`. Tras la instalacion, el Bridge lo ejecuta automaticamente; el usuario lo activa manualmente.
 - Responsive (móvil y escritorio). Logo e iconos propios.
 - Documentacion: README.md + release con GUIA-USUARIO.pdf.
 

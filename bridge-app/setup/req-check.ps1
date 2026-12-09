@@ -6,6 +6,8 @@ param([switch]$Check)
 
 $ErrorActionPreference = "SilentlyContinue"
 $WebView2Id = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+$TcpReceiverServerDir = Join-Path $env:ProgramFiles "tcpReceiverServer"
+$TcpReceiverServerExe = Join-Path $TcpReceiverServerDir "tcpReceiverServer.exe"
 
 function Test-Node {
     # Refrescar PATH por si node se instalo y la sesion no lo tiene aun
@@ -73,6 +75,79 @@ function Test-WebView2 {
     return $false
 }
 
+function Test-TcpReceiverServer {
+    # Verificar si esta instalado en %ProgramFiles%\tcpReceiverServer
+    if (Test-Path $TcpReceiverServerExe) {
+        # Verificar si el proceso esta corriendo
+        $proc = Get-Process -Name "tcpReceiverServer" -ErrorAction SilentlyContinue
+        if ($proc) {
+            return @{ Installed = $true; Running = $true }
+        }
+        return @{ Installed = $true; Running = $false }
+    }
+    return @{ Installed = $false; Running = $false }
+}
+
+function Get-TcpReceiverServerLatestVersion {
+    try {
+        $uri = "https://api.github.com/repos/jzgapps/tcpReceiverServer/releases/latest"
+        $resp = Invoke-RestMethod -Uri $uri -Method Get -TimeoutSec 15 -ErrorAction Stop
+        return $resp.tag_name
+    } catch {
+        Write-Host "  No se pudo consultar el ultimo release de tcpReceiverServer: $($_.Exception.Message)" -ForegroundColor DarkYellow
+        return $null
+    }
+}
+
+function Install-TcpReceiverServer {
+    Write-Host ""
+    Write-Host "  Buscando ultima version de tcpReceiverServer en GitHub ..." -ForegroundColor Cyan
+    $tag = Get-TcpReceiverServerLatestVersion
+    if (-not $tag) {
+        Write-Host "  No se pudo obtener la version. Intenta mas tarde." -ForegroundColor Red
+        Read-Host "  Pulsa Enter para continuar" | Out-Null
+        return
+    }
+    $version = $tag -replace "^v", ""
+    $msiName = "tcpReceiverServer_${version}_x64_en-US.msi"
+    $msiUrl = "https://github.com/jzgapps/tcpReceiverServer/releases/download/${tag}/${msiName}"
+    $msiPath = Join-Path $env:TEMP $msiName
+
+    Write-Host "  Version: $tag" -ForegroundColor Cyan
+    Write-Host "  Descargando: $msiUrl" -ForegroundColor Cyan
+    try {
+        Invoke-WebRequest -Uri $msiUrl -OutFile $msiPath -TimeoutSec 120 -ErrorAction Stop
+        Write-Host "  Descargado en: $msiPath" -ForegroundColor Green
+    } catch {
+        Write-Host "  Error al descargar: $($_.Exception.Message)" -ForegroundColor Red
+        Read-Host "  Pulsa Enter para continuar" | Out-Null
+        return
+    }
+
+    Write-Host "  Instalando tcpReceiverServer (puede requerir administrador) ..." -ForegroundColor Cyan
+    $proc = Start-Process msiexec -ArgumentList "/i", "`"$msiPath`"", "/qn", "/norestart" -Wait -PassThru -ErrorAction SilentlyContinue
+    if (-not $proc -or $proc.ExitCode -ne 0) {
+        Write-Host "  La instalacion fallo o no se pudo ejecutar como administrador." -ForegroundColor Red
+        Write-Host "  Intenta instalar manualmente el MSI desde GitHub." -ForegroundColor Yellow
+        Read-Host "  Pulsa Enter para continuar" | Out-Null
+        return
+    }
+    Write-Host "  tcpReceiverServer instalado correctamente." -ForegroundColor Green
+
+    if (Test-Path $TcpReceiverServerExe) {
+        Write-Host "  Ejecutando tcpReceiverServer.exe ..." -ForegroundColor Cyan
+        Start-Process $TcpReceiverServerExe
+        Write-Host "  tcpReceiverServer esta corriendo. Activalo manualmente en su interfaz." -ForegroundColor Yellow
+    } else {
+        Write-Host "  No se encontro tcpReceiverServer.exe despues de la instalacion." -ForegroundColor Red
+    }
+
+    try { Remove-Item $msiPath -Force -ErrorAction SilentlyContinue } catch {}
+
+    Read-Host "  Pulsa Enter para continuar" | Out-Null
+}
+
+
 # Instalacion completa: sube desde el script hasta encontrar server/local-bridge.js
 function Get-InstallRoot {
     $dir = $PSScriptRoot
@@ -92,7 +167,7 @@ function Test-Install {
 function Test-Winget { return [bool](Get-Command winget -ErrorAction SilentlyContinue) }
 
 function Get-Status {
-    return @{ Node = Test-Node; WebView2 = Test-WebView2; Install = Test-Install; Winget = Test-Winget }
+    return @{ Node = Test-Node; WebView2 = Test-WebView2; Install = Test-Install; Winget = Test-Winget; TcpReceiver = (Test-TcpReceiverServer) }
 }
 
 function Refresh-Path {
@@ -232,6 +307,13 @@ while ($true) {
     $st = Get-Status
     if ($st.Node -and $st.WebView2 -and $st.Install) {
         Write-Host "  Todo listo: el Bridge arrancara normalmente." -ForegroundColor Green
+        $tcp = $st.TcpReceiver
+        if ($tcp.Installed) {
+            if ($tcp.Running) { Write-Host "  tcpReceiverServer esta activo." -ForegroundColor Green }
+            else { Write-Host "  tcpReceiverServer esta instalado (inicialo manualmente)." -ForegroundColor DarkYellow }
+        } else {
+            Write-Host "  tcpReceiverServer no esta instalado (opcional)." -ForegroundColor DarkYellow
+        }
         Write-Host ""
         Read-Host "  Pulsa Enter para salir" | Out-Null
         exit 0
@@ -242,6 +324,7 @@ while ($true) {
     Write-Host "    3) Instalar/repairar winget (PowerShell)"
     Write-Host "    4) Re-verificar"
     Write-Host "    5) Guia WebView2 Fixed Version (sin red)"
+    Write-Host "    6) Instalar tcpReceiverServer (opcional, desde GitHub)"
     Write-Host "    0) Salir"
     Write-Host ""
     $opt = Read-Host "  Opcion"
@@ -251,6 +334,7 @@ while ($true) {
         "3" { Install-WingetModule }
         "4" { }
         "5" { Show-FixedVersionGuide }
+        "6" { Install-TcpReceiverServer }
         "0" {
             Clear-Host
             Write-Host "Faltan requisitos: el Bridge no podra iniciar el puente." -ForegroundColor Red
@@ -260,3 +344,5 @@ while ($true) {
         }
     }
 }
+
+

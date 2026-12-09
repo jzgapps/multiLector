@@ -1,6 +1,6 @@
 # multiLector
 
-Guia de usuario - version 1.9.0
+Guia de usuario - version 2.0.0
 
 ## 1. Que hace
 
@@ -67,11 +67,33 @@ envia una vez.
 Pulsa Simular bascula, indica el peso maximo en kg (ej. 1) y pulsa Enviar peso: se muestra un numero
 aleatorio entre 0 y el maximo con 3 decimales (ej. 0.847) y se envia con \n al final.
 
-## 8. Version
+## 8. Sonido (beep)
+
+Al leer un codigo de barras o al enviar un peso de bascula simulada se reproduce un breve beep
+(agudo, sin archivos externos: se genera con la Web Audio API del navegador).
+
+- En la barra superior aparece un boton **Sonido** para activarlo/desactivarlo.
+- La eleccion se recuerda en el navegador (localStorage).
+- Los navegadores bloquean el audio hasta que el usuario interactue con la pagina; el primer clic
+  en Leer o Simular bascula activa el audio.
+
+## 9. tcpReceiverServer (opcional)
+
+tcpReceiverServer es una app de Windows que recibe los datos por TCP y los pega en el destino
+(finalmente simula Enter tras pegar cuando el mensaje termina en \n). Es opcional: el Bridge
+funciona sin ella.
+
+- El TUI del Bridge (verificacion de requisitos al iniciar) puede instalar tcpReceiverServer
+  desde https://github.com/jzgapps/tcpReceiverServer (ultimo release, MSI x64).
+- Se instala en `C:\Program Files\tcpReceiverServer\tcpReceiverServer.exe`.
+- Tras la instalacion, el Bridge lo ejecuta automaticamente; debes activarlo manualmente en su
+  interfaz.
+
+## 10. Version
 
 La version en uso se muestra junto al logo, arriba a la izquierda, y en la ventana de configuracion.
 
-## 9. Problemas frecuentes
+## 11. Problemas frecuentes
 
 - No pide camara: abre la direccion https:// (no http://) y acepta el certificado.
 
