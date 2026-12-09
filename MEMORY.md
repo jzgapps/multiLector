@@ -165,4 +165,6 @@ REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiForm
     producto nuevo y reemplaza todos los archivos. El chequeo de requisitos se ejecuta al iniciar
     el nuevo exe.
   * Versión se mantiene en 1.3.0 (solo cambia el upgradeCode del MSI, no la versión de producto).
-  * Pendiente: pushear a GitHub y crear release (esperando instruccion del usuario).
+  * Release v1.9.0 publicado en GitHub: https://github.com/jzgapps/multiLector/releases/tag/v1.9.0
+    con multiLector Bridge_1.3.0_x64_en-US.msi (con upgradeCode + detección WebView2 robusta) +
+    GUIA-USUARIO.pdf + GUIA-DESARROLLADOR.pdf. Rollback: tag v1.8.2.
