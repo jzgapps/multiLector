@@ -232,3 +232,10 @@ REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiForm
   * MSI multiLector Bridge_1.3.2_x64_en-US.msi (4.59 MiB) compilado.
   * Release v1.9.2 publicado en GitHub: https://github.com/jzgapps/multiLector/releases/tag/v1.9.2 con MSI + GUIA-USUARIO.pdf + GUIA-DESARROLLADOR.pdf. Rollback: tag v1.9.1.
   * Árbol limpio (commit 1948e3b).
+
+- 2026-12-09 (v1.9.3 / bridge v1.3.3) — VERSION ESTABLE (tag v1.9.3, commit de9b068, pusheado a master):
+  * req-check.ps1 copiado desde bridge-app/src-tauri/target/release/setup/req-check.ps1 (versión modificada por el usuario) con icono ASCII en cabecera (dibujo de caja Unicode ██████╗ etc.) y mejor ortografía (acentos, "instalación", "requisitos").
+  * Versiones: app 1.9.3, Bridge 1.3.3.
+  * MSI multiLector Bridge_1.3.3_x64_en-US.msi (4.60 MiB) compilado.
+  * Release v1.9.3 publicado en GitHub: https://github.com/jzgapps/multiLector/releases/tag/v1.9.3 con MSI + GUIA-USUARIO.pdf + GUIA-DESARROLLADOR.pdf. Rollback: tag v1.9.2.
+  * Árbol limpio (commit de9b068).
