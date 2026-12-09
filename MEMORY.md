@@ -215,3 +215,12 @@ REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiForm
   * Release v2.2.0 publicado en GitHub: https://github.com/jzgapps/multiLector/releases/tag/v2.2.0
     con MSI + GUIA-USUARIO.pdf + GUIA-DESARROLLADOR.pdf. Rollback: tag v2.1.0.
   * Árbol limpio (commit 6191a0a).
+
+- 2026-12-08 (v1.9.1 / bridge v1.3.1) — VERSION ESTABLE (tag v1.9.1, commit 63e4512, pusheado a master):
+  * Revertido sonido y botón Sonido (rompía la interfaz: no se podía abrir el modal de configuración ni seleccionar opciones). Quitado de static/app.js, static/index.html, static/style.css.
+  * Ruta de tcpReceiver corregida a C:\Program Files\tcpReceiverServer\tcp_receiver_server.exe (con guiones bajos) en main.rs y app.js.
+  * MSI silencioso por defecto con cierre de aplicaciones abiertas (CloseApplication) y lanzamiento automático al final (LaunchApplication). Modificado tauri-bundler main.wxs.
+  * Versiones: app 1.9.1, Bridge 1.3.1.
+  * MSI multiLector Bridge_1.3.1_x64_en-US.msi (4.60 MiB) compilado.
+  * Release v1.9.1 publicado en GitHub: https://github.com/jzgapps/multiLector/releases/tag/v1.9.1 con MSI + GUIA-USUARIO.pdf + GUIA-DESARROLLADOR.pdf. Rollback: tag v1.9.0.
+  * Árbol limpio (commit 63e4512).
