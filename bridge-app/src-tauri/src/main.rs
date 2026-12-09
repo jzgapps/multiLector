@@ -303,16 +303,16 @@ fn stop_bridge() -> Result<(), String> {
     Ok(())
 }
 
-/// Lanza tcpReceiverServer.exe desde C:\Program Files\tcpReceiverServer\ si existe.
+/// Lanza tcp_receiver_server.exe desde C:\Program Files\tcpReceiverServer\ si existe.
 #[tauri::command]
 fn launch_tcp_receiver() -> Result<(), String> {
-    let exe = std::path::Path::new(r"C:\Program Files\tcpReceiverServer\tcpReceiverServer.exe");
+    let exe = std::path::Path::new(r"C:\Program Files\tcpReceiverServer\tcp_receiver_server.exe");
     if !exe.exists() {
-        return Err("tcpReceiverServer.exe no encontrado en C:\\Program Files\\tcpReceiverServer".to_string());
+        return Err("tcp_receiver_server.exe no encontrado en C:\\Program Files\\tcpReceiverServer".to_string());
     }
     match std::process::Command::new(exe).spawn() {
         Ok(_) => Ok(()),
-        Err(e) => Err(format!("No se pudo lanzar tcpReceiverServer: {}", e)),
+        Err(e) => Err(format!("No se pudo lanzar tcp_receiver_server: {}", e)),
     }
 }
 

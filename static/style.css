@@ -90,16 +90,6 @@ button { font-family: inherit; cursor: pointer; }
 }
 .icon-btn:hover, .icon-btn:focus-visible { color: var(--amber); border-color: var(--amber-deep); }
 
-.icon-btn[aria-pressed="true"] { color: var(--green); border-color: var(--green); }
-
-.sound-label {
-  font-size: .72rem;
-  font-weight: 600;
-  color: var(--text-dim);
-  margin-left: 6px;
-  white-space: nowrap;
-}
-
 /* ---------- consola principal ---------- */
 .console {
   flex: 1;

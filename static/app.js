@@ -16,37 +16,9 @@ const store = {
   },
 };
 
-const APP_VERSION = "2.2.0";
+const APP_VERSION = "1.9.1";
 const EOLS = { lf: "\n", crlf: "\r\n", cr: "\r" };
 
-/* ---------------- sonido (beep sin archivos externos) ---------------- */
-let soundEnabled = true;
-function loadSoundPref() {
-  try {
-    const v = localStorage.getItem("multilector.sound");
-    soundEnabled = v !== null ? JSON.parse(v) : true;
-  } catch { soundEnabled = true; }
-}
-function saveSoundPref() {
-  try { localStorage.setItem("multilector.sound", JSON.stringify(soundEnabled)); } catch { /* no persistente */ }
-}
-function playBeep() {
-  if (!soundEnabled) return;
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(1760, ctx.currentTime + 0.08);
-    gain.gain.setValueAtTime(0.1, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.15);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.15);
-  } catch { /* audio no disponible o bloqueado por el navegador */ }
-}
 
 /* ---------------- toasts ---------------- */
 let toastTimer;
@@ -145,22 +117,6 @@ function validUrl(url) {
 
 $("btn-config").addEventListener("click", () => openConfig(false));
 
-$("btn-sound").addEventListener("click", () => {
-  soundEnabled = !soundEnabled;
-  saveSoundPref();
-  const label = $("sound-label");
-  const btn = $("btn-sound");
-  if (soundEnabled) {
-    label.textContent = "Sonido: ON";
-    btn.setAttribute("aria-pressed", "true");
-    btn.setAttribute("title", "Sonido: activado");
-    playBeep();
-  } else {
-    label.textContent = "Sonido: OFF";
-    btn.setAttribute("aria-pressed", "false");
-    btn.setAttribute("title", "Sonido: desactivado");
-  }
-});
 $("cfg-cancel").addEventListener("click", () => {
   if (store.cfg) $("modal-config").hidden = true;
 });
@@ -335,7 +291,7 @@ async function onDetected(code, force = false) {
 
   const toastEl = $("reader-toast");
   try {
-    await sendTcp(code + "\n");\n    playBeep();
+    await sendTcp(code + "\n");
     toastEl.textContent = `Enviado: ${code}`;
     toastEl.className = "reader-toast";
     logLine(code, true);
@@ -447,7 +403,6 @@ $("scale-send").addEventListener("click", async () => {
   $("scale-value").textContent = value;
   try {
     await sendTcp(`${value}\n`);
-    playBeep();
     logLine(`${value} kg`, true);
     refreshConn();
     toast(`${value} kg enviado`, "ok");
@@ -463,7 +418,6 @@ $("scale-stop").addEventListener("click", stopScale);
 /* ---------------- arranque ---------------- */
 function init() {
   try {
-    loadSoundPref();
     refreshConn();
     setVersionLabels();
     const cfg = store.cfg;
