@@ -206,3 +206,12 @@ REGLA: la logica del lector (static/app.js seccion 'camara / lectura': MultiForm
   * Release v2.1.0 publicado en GitHub: https://github.com/jzgapps/multiLector/releases/tag/v2.1.0
     con MSI + GUIA-USUARIO.pdf + GUIA-DESARROLLADOR.pdf. Rollback: tag v2.0.0.
   * Árbol limpio (commit dae8006).
+
+- 2026-12-08 (v2.2.0 / bridge v1.6.0) — VERSION ESTABLE (tag v2.2.0, commit 35e5085 + 6191a0a, pusheado a master):
+  * Fix: static/app.js línea 146 — secuencias \n literales convertidas a saltos de línea reales; se corrigió SyntaxError que impedía abrir el modal de configuración y usar el botón Sonido.
+  * Fix: bridge-app/src/app.js — catch de launch_tcp_receiver muestra String(e) en lugar de e.message (que era undefined en el toast).
+  * Versiones: app 2.2.0, Bridge 1.6.0.
+  * MSI multiLector Bridge_1.6.0_x64_en-US.msi (4.60 MiB) compilado.
+  * Release v2.2.0 publicado en GitHub: https://github.com/jzgapps/multiLector/releases/tag/v2.2.0
+    con MSI + GUIA-USUARIO.pdf + GUIA-DESARROLLADOR.pdf. Rollback: tag v2.1.0.
+  * Árbol limpio (commit 6191a0a).
