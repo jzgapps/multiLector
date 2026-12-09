@@ -132,7 +132,8 @@ Desinstalacion: el MSI borra todo lo que instala. Como el certificado se guarda 
 - Lector: servir por HTTPS y escanear un EAN-13/Code128/QR reales.
 - Bandeja: X -> la app sigue viva y el puerto HTTPS responde; Archivo -> Salir mata app y node (`taskkill /T /F`).
 - Version: comprobar `FileVersion` del exe instalado y el badge en la UI.
-- Requisitos: `powershell -File setup\req-check.ps1 -Check` debe salir 0; con un PATH sin `node` debe salir 1 y el Bridge debe abrir la consola del TUI.
+- Requisitos: `powershell -File setup\req-check.ps1 -Check` debe salir 0; con un PATH sin `node` debe salir 1 y el Bridge debe abrir la consola del TUI. Para probarlo manualmente, ejecuta PowerShell como Administrador:
+  `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\req-check.ps1"`
 - tcpReceiverServer (opcional): en el TUI, opcion 6, descarga e instala el ultimo release de https://github.com/jzgapps/tcpReceiverServer y ejecuta `tcpReceiverServer.exe`; el usuario lo activa manualmente.
 - Desinstalar: con el puente en marcha, desinstalar desde Programas y características; al terminar no debe quedar `C:\Program Files\multiLector Bridge` ni registro de desinstalacion.
 - Upgrade: instalar la version nueva sobre la anterior; los archivos nuevos deben quedar intactos (no los borra la limpieza de la version anterior).
